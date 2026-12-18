@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="740" viewBox="0 0 1000 740" role="img" aria-labelledby="title desc">
+  <title id="title">二维格：基向量、基本平行四边形、SVP 与 CVP</title>
+  <desc id="desc">二维斜格示意。红色和蓝色箭头是基向量 b1、b2；蓝色平行四边形是基本域，面积等于行列式；绿色箭头 v = b1 - b2 是最短非零向量；橙色点 t 是 CVP 目标，P 是最近格点。</desc>
+  <defs>
+    <marker id="ar-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0L10,5L0,10Z" fill="#dc2626"/></marker>
+    <marker id="ar-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0L10,5L0,10Z" fill="#2563eb"/></marker>
+    <marker id="ar-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0L10,5L0,10Z" fill="#16a34a"/></marker>
+    <marker id="ar-orange" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0L10,5L0,10Z" fill="#ea580c"/></marker>
+    <clipPath id="plot"><rect x="20" y="82" width="960" height="520" rx="10"/></clipPath>
+    <style>
+      text { font-family: system-ui, 'PingFang SC', 'Noto Sans SC', sans-serif; fill: #172033; }
+      .title { font-size: 26px; font-weight: 700; }
+      .sub { font-size: 15px; fill: #475569; }
+      .lbl { font-size: 18px; font-weight: 600; paint-order: stroke; stroke: #f8fafc; stroke-width: 5; stroke-linejoin: round; }
+      .small { font-size: 13px; fill: #475569; }
+      .legend { font-size: 14px; fill: #334155; }
+    </style>
+  </defs>
+  <rect width="1000" height="740" fill="#f8fafc"/>
+  <text x="30" y="40" class="title">二维格：基向量、基本平行四边形与 SVP/CVP</text>
+  <text x="30" y="66" class="sub">同一个格可以由不同基生成；高维时找最短向量或最近格点没有已知多项式算法。</text>
+  <rect x="20" y="82" width="960" height="520" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <g clip-path="url(#plot)">
+    <line x1="-20.0" y1="620.0" x2="880.0" y2="350.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="45.0" y1="530.0" x2="945.0" y2="260.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="110.0" y1="440.0" x2="1010.0" y2="170.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="175.0" y1="350.0" x2="1075.0" y2="80.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="240.0" y1="260.0" x2="1140.0" y2="-10.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="-85.0" y1="710.0" x2="305.0" y2="170.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="15.0" y1="680.0" x2="405.0" y2="140.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="115.0" y1="650.0" x2="505.0" y2="110.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="215.0" y1="620.0" x2="605.0" y2="80.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="315.0" y1="590.0" x2="705.0" y2="50.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="415.0" y1="560.0" x2="805.0" y2="20.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="515.0" y1="530.0" x2="905.0" y2="-10.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="615.0" y1="500.0" x2="1005.0" y2="-40.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="715.0" y1="470.0" x2="1105.0" y2="-70.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <line x1="815.0" y1="440.0" x2="1205.0" y2="-100.0" stroke="#cbd5e1" stroke-width="1" opacity="0.75"/>
+    <circle cx="-85.0" cy="710.0" r="4" fill="#334155"/>
+    <circle cx="-20.0" cy="620.0" r="4" fill="#334155"/>
+    <circle cx="45.0" cy="530.0" r="4" fill="#334155"/>
+    <circle cx="110.0" cy="440.0" r="4" fill="#334155"/>
+    <circle cx="175.0" cy="350.0" r="4" fill="#334155"/>
+    <circle cx="240.0" cy="260.0" r="4" fill="#334155"/>
+    <circle cx="305.0" cy="170.0" r="4" fill="#334155"/>
+    <circle cx="15.0" cy="680.0" r="4" fill="#334155"/>
+    <circle cx="80.0" cy="590.0" r="4" fill="#334155"/>
+    <circle cx="145.0" cy="500.0" r="4" fill="#334155"/>
+    <circle cx="210.0" cy="410.0" r="4" fill="#334155"/>
+    <circle cx="275.0" cy="320.0" r="4" fill="#334155"/>
+    <circle cx="340.0" cy="230.0" r="4" fill="#334155"/>
+    <circle cx="405.0" cy="140.0" r="4" fill="#334155"/>
+    <circle cx="115.0" cy="650.0" r="4" fill="#334155"/>
+    <circle cx="180.0" cy="560.0" r="4" fill="#334155"/>
+    <circle cx="245.0" cy="470.0" r="4" fill="#334155"/>
+    <circle cx="310.0" cy="380.0" r="4" fill="#334155"/>
+    <circle cx="375.0" cy="290.0" r="4" fill="#334155"/>
+    <circle cx="440.0" cy="200.0" r="4" fill="#334155"/>
+    <circle cx="505.0" cy="110.0" r="4" fill="#334155"/>
+    <circle cx="215.0" cy="620.0" r="4" fill="#334155"/>
+    <circle cx="280.0" cy="530.0" r="4" fill="#334155"/>
+    <circle cx="345.0" cy="440.0" r="4" fill="#334155"/>
+    <circle cx="410.0" cy="350.0" r="4" fill="#334155"/>
+    <circle cx="475.0" cy="260.0" r="4" fill="#334155"/>
+    <circle cx="540.0" cy="170.0" r="4" fill="#334155"/>
+    <circle cx="605.0" cy="80.0" r="4" fill="#334155"/>
+    <circle cx="315.0" cy="590.0" r="4" fill="#334155"/>
+    <circle cx="380.0" cy="500.0" r="4" fill="#334155"/>
+    <circle cx="445.0" cy="410.0" r="4" fill="#334155"/>
+    <circle cx="510.0" cy="320.0" r="4" fill="#334155"/>
+    <circle cx="575.0" cy="230.0" r="4" fill="#334155"/>
+    <circle cx="640.0" cy="140.0" r="4" fill="#334155"/>
+    <circle cx="705.0" cy="50.0" r="4" fill="#334155"/>
+    <circle cx="415.0" cy="560.0" r="4" fill="#334155"/>
+    <circle cx="480.0" cy="470.0" r="4" fill="#334155"/>
+    <circle cx="545.0" cy="380.0" r="4" fill="#334155"/>
+    <circle cx="610.0" cy="290.0" r="4" fill="#334155"/>
+    <circle cx="675.0" cy="200.0" r="4" fill="#334155"/>
+    <circle cx="740.0" cy="110.0" r="4" fill="#334155"/>
+    <circle cx="805.0" cy="20.0" r="4" fill="#334155"/>
+    <circle cx="515.0" cy="530.0" r="4" fill="#334155"/>
+    <circle cx="580.0" cy="440.0" r="4" fill="#334155"/>
+    <circle cx="645.0" cy="350.0" r="4" fill="#334155"/>
+    <circle cx="710.0" cy="260.0" r="4" fill="#334155"/>
+    <circle cx="775.0" cy="170.0" r="4" fill="#334155"/>
+    <circle cx="840.0" cy="80.0" r="4" fill="#334155"/>
+    <circle cx="905.0" cy="-10.0" r="4" fill="#334155"/>
+    <circle cx="615.0" cy="500.0" r="4" fill="#334155"/>
+    <circle cx="680.0" cy="410.0" r="4" fill="#334155"/>
+    <circle cx="745.0" cy="320.0" r="4" fill="#334155"/>
+    <circle cx="810.0" cy="230.0" r="4" fill="#334155"/>
+    <circle cx="875.0" cy="140.0" r="4" fill="#334155"/>
+    <circle cx="940.0" cy="50.0" r="4" fill="#334155"/>
+    <circle cx="1005.0" cy="-40.0" r="4" fill="#334155"/>
+    <circle cx="715.0" cy="470.0" r="4" fill="#334155"/>
+    <circle cx="780.0" cy="380.0" r="4" fill="#334155"/>
+    <circle cx="845.0" cy="290.0" r="4" fill="#334155"/>
+    <circle cx="910.0" cy="200.0" r="4" fill="#334155"/>
+    <circle cx="975.0" cy="110.0" r="4" fill="#334155"/>
+    <circle cx="1040.0" cy="20.0" r="4" fill="#334155"/>
+    <circle cx="1105.0" cy="-70.0" r="4" fill="#334155"/>
+    <circle cx="815.0" cy="440.0" r="4" fill="#334155"/>
+    <circle cx="880.0" cy="350.0" r="4" fill="#334155"/>
+    <circle cx="945.0" cy="260.0" r="4" fill="#334155"/>
+    <circle cx="1010.0" cy="170.0" r="4" fill="#334155"/>
+    <circle cx="1075.0" cy="80.0" r="4" fill="#334155"/>
+    <circle cx="1140.0" cy="-10.0" r="4" fill="#334155"/>
+    <circle cx="1205.0" cy="-100.0" r="4" fill="#334155"/>
+    <path d="M180.0,560.0 L280.0,530.0 L345.0,440.0 L245.0,470.0 Z" fill="#bfdbfe" fill-opacity="0.45" stroke="#3b82f6" stroke-width="2" stroke-dasharray="6 4"/>
+    <line x1="180.0" y1="560.0" x2="280.0" y2="530.0" stroke="#dc2626" stroke-width="3" marker-end="url(#ar-red)"/>
+    <line x1="180.0" y1="560.0" x2="245.0" y2="470.0" stroke="#2563eb" stroke-width="3" marker-end="url(#ar-blue)"/>
+    <line x1="445.0" y1="410.0" x2="480.0" y2="470.0" stroke="#16a34a" stroke-width="3" marker-end="url(#ar-green)"/>
+    <line x1="610.0" y1="290.0" x2="650.0" y2="255.0" stroke="#ea580c" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar-orange)"/>
+    <circle cx="610.0" cy="290.0" r="10" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+    <circle cx="650.0" cy="255.0" r="6" fill="#ea580c"/>
+  </g>
+  <text x="162.0" y="584.0" class="lbl">O</text>
+  <text x="286.0" y="536.0" class="lbl">b₁</text>
+  <text x="219.0" y="462.0" class="lbl">b₂</text>
+  <text x="262.0" y="508.0" class="small">|det B|</text>
+  <text x="490.0" y="466.0" class="lbl">v</text>
+  <text x="598.0" y="322.0" class="lbl">P</text>
+  <text x="662.0" y="259.0" class="lbl">t</text>
+  <rect x="20" y="615" width="960" height="88" rx="10" fill="#f1f5f9" stroke="#e2e8f0"/>
+  <line x1="45" y1="640" x2="95" y2="640" stroke="#dc2626" stroke-width="3" marker-end="url(#ar-red)"/>
+  <text x="103" y="645" class="legend">b₁</text>
+  <line x1="150" y1="640" x2="200" y2="640" stroke="#2563eb" stroke-width="3" marker-end="url(#ar-blue)"/>
+  <text x="208" y="645" class="legend">b₂：基向量</text>
+  <rect x="330" y="628" width="34" height="24" fill="#bfdbfe" fill-opacity="0.6" stroke="#3b82f6" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="374" y="645" class="legend">基本平行四边形，面积 = |det B|</text>
+  <line x1="45" y1="675" x2="95" y2="675" stroke="#16a34a" stroke-width="3" marker-end="url(#ar-green)"/>
+  <text x="103" y="680" class="legend">v = b₁ − b₂：最短非零向量（SVP）</text>
+  <circle cx="520" cy="675" r="6" fill="#ea580c"/>
+  <line x1="526" y1="675" x2="566" y2="675" stroke="#ea580c" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar-orange)"/>
+  <circle cx="572" cy="675" r="8" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+  <text x="590" y="680" class="legend">t：目标点；P：最近点</text>
+  <text x="30" y="725" class="small">圆点是格点；连线只用于辅助观察，格本身是离散点集。</text>
+</svg>

@@ -69,6 +69,7 @@ Solana、Uniswap V3、Aave V3、Drift、Hyperliquid 五篇已完成作者以外�
 - [DeFi：交易结算、借贷与永续仓位](./defi/README.md)，包含 [Uniswap](./defi/uniswap/README.md)、[Aave](./defi/aave/README.md)、[永续合约](./defi/perps/README.md)
 - [协议分析：Polymarket、four.meme、Aave、PancakeSwap、Jupiter、Raydium、Morpho、Pendle、Chainlink 等](./protocols/README.md)
 - [Hyperliquid：概念、接口与订单对账](./hyperliquid/README.md)
+- [椭圆曲线密码学：签名、密钥交换、门限与零知识](./elliptic-curve/README.md)
 - 原有 [Uniswap 合约入口](./ethereum/contract/uniswap.md) 继续保留，指向同一篇 V3 主文。
 
 
@@ -81,6 +82,7 @@ Solana、Uniswap V3、Aave V3、Drift、Hyperliquid 五篇已完成作者以外�
 - [Hyperliquid](./hyperliquid/README.md)
 - [Lightning](./lightning/README.md)
 - [Solana](./solana/README.md)
+- [椭圆曲线密码学](./elliptic-curve/README.md)
 - [协议分析](./protocols/README.md)
 - [以太坊](./ethereum/README.md)
 - [其他公链](./coin/README.md)

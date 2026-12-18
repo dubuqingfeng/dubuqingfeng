@@ -16,5 +16,6 @@ slug: "/wiki/security/"
 - [安全：二进制](./bin/README.md)
 - [安全：Web](./web/README.md)
 - [安全：区块链](./blockchain/README.md)
+- [安全：后量子密码](./pqc/README.md)
 
 返回[上一级：知识库索引](./../README.md)。
