@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-Hans" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-wiki/security/pqc/falcon" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.9.2">
+<title data-rh="true">Falcon 与 FN-DSA：NTRU 格上的紧凑签名 | Dubuqingfeng</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://dubuqingfeng.xyz/docs/wiki/security/pqc/falcon"><meta data-rh="true" property="og:locale" content="zh_Hans"><meta data-rh="true" name="docusaurus_locale" content="zh-Hans"><meta data-rh="true" name="docsearch:language" content="zh-Hans"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Falcon 与 FN-DSA：NTRU 格上的紧凑签名 | Dubuqingfeng"><meta data-rh="true" name="description" content="Falcon 的 NTRU 陷门、GPV 哈希签名、快速傅里叶采样、签名压缩、安全性，以及 FIPS 206 / FN-DSA 的标准化现状。"><meta data-rh="true" property="og:description" content="Falcon 的 NTRU 陷门、GPV 哈希签名、快速傅里叶采样、签名压缩、安全性，以及 FIPS 206 / FN-DSA 的标准化现状。"><link data-rh="true" rel="icon" href="/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://dubuqingfeng.xyz/docs/wiki/security/pqc/falcon"><link data-rh="true" rel="alternate" href="https://dubuqingfeng.xyz/docs/wiki/security/pqc/falcon" hreflang="zh-Hans"><link data-rh="true" rel="alternate" href="https://dubuqingfeng.xyz/docs/wiki/security/pqc/falcon" hreflang="x-default"><link rel="alternate" type="application/rss+xml" href="/blog/rss.xml" title="Dubuqingfeng RSS Feed">
+<link rel="alternate" type="application/atom+xml" href="/blog/atom.xml" title="Dubuqingfeng Atom Feed"><link rel="stylesheet" href="/assets/css/styles.b7fc67f0.css">
+<script src="/assets/js/runtime~main.cf38d31a.js" defer="defer"></script>
+<script src="/assets/js/main.5aed9e9b.js" defer="defer"></script>
+</head>
+<body class="navigation-with-keyboard">
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||"light"),document.documentElement.setAttribute("data-theme-choice",t||"light")}(),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><div role="region" aria-label="跳到主要内容"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">跳到主要内容</a></div><nav aria-label="主导航" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="切换导航栏" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="/"><b class="navbar__title text--truncate">Dubuqingfeng</b></a><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="/docs">Intro</a><a class="navbar__item navbar__link" href="/docs/wiki/contents">Wiki</a><a class="navbar__item navbar__link" href="/blog">Blog</a><a class="navbar__item navbar__link" href="/sitenav">SiteNav</a><div class="navbar__item"><a class="navbar__link" href="/html">HTML</a></div><div class="navbar__item dropdown dropdown--hoverable"><a href="#" aria-haspopup="true" aria-expanded="false" role="button" class="navbar__link">Tools</a><ul class="dropdown__menu"><li><a class="dropdown__link" href="/tools/urlparam">URL Parameter Tool</a></li><li><a class="dropdown__link" href="/tools/mermaid">Mermaid Preview</a></li><li><a class="dropdown__link" href="/tools/compare/text">Compare Text</a></li><li><a class="dropdown__link" href="/tools/compare/code">Compare Code</a></li><li><a class="dropdown__link" href="/tools/compare/json">Compare JSON</a></li></ul></div><div class="navbar__item dropdown dropdown--hoverable"><a href="#" aria-haspopup="true" aria-expanded="false" role="button" class="navbar__link">Blockchain</a><ul class="dropdown__menu"><li><a class="dropdown__link" href="/tools/blockchain/decodetx">Decode Tx</a></li><li><a class="dropdown__link" href="/tools/blockchain/calldata">Decode Calldata</a></li><li><a class="dropdown__link" href="/tools/blockchain/publishtx">Publish Tx</a></li><li><a class="dropdown__link" href="/tools/blockchain/runrpc?node=ethereum&amp;rpc=eth_blockNumber">Run RPC</a></li></ul></div></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><a href="https://github.com/dubuqingfeng" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS" type="button" disabled="" title="system mode" aria-label="切换浅色/暗黑模式（当前为system mode）"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill="currentColor" d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"></path></svg></button></div><div class="navbarSearchContainer_Bca1"><div class="dsla-search-wrapper"><div class="dsla-search-field" data-tags="default,docs-default-current"></div></div></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="回到顶部" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="文档侧边栏" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class="menu__link" href="/docs"><span title="Intro" class="linkLabel_WmDU">Intro</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class="menu__link" href="/docs/aboutme"><span title="About ME" class="linkLabel_WmDU">About ME</span></a></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" href="/docs/code"><span title="Code" class="categoryLinkLabel_W154">Code</span></a><button aria-label="展开侧边栏分类 &#x27;Code&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" href="/docs/life"><span title="Life" class="categoryLinkLabel_W154">Life</span></a><button aria-label="展开侧边栏分类 &#x27;Life&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" href="/docs/log"><span title="Log" class="categoryLinkLabel_W154">Log</span></a><button aria-label="展开侧边栏分类 &#x27;Log&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" href="/docs/wiki/contents"><span title="Wiki" class="categoryLinkLabel_W154">Wiki</span></a><button aria-label="折叠侧边栏分类 &#x27;Wiki&#x27;" aria-expanded="true" type="button" class="clean-btn menu__caret"></button></div><ul class="menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="/docs/wiki/algorithm"><span title="Algorithm" class="categoryLinkLabel_W154">Algorithm</span></a><button aria-label="展开侧边栏分类 &#x27;Algorithm&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="/docs/wiki/blockchain"><span title="Blockchain" class="categoryLinkLabel_W154">Blockchain</span></a><button aria-label="展开侧边栏分类 &#x27;Blockchain&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="/docs/wiki/devops"><span title="DevOps" class="categoryLinkLabel_W154">DevOps</span></a><button aria-label="展开侧边栏分类 &#x27;DevOps&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="/docs/wiki/llm/contents"><span title="LLM 技术地图" class="categoryLinkLabel_W154">LLM 技术地图</span></a><button aria-label="展开侧边栏分类 &#x27;LLM 技术地图&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="/docs/wiki/programming"><span title="Programming" class="categoryLinkLabel_W154">Programming</span></a><button aria-label="展开侧边栏分类 &#x27;Programming&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex="0" href="/docs/wiki/security"><span title="Security" class="categoryLinkLabel_W154">Security</span></a><button aria-label="折叠侧边栏分类 &#x27;Security&#x27;" aria-expanded="true" type="button" class="clean-btn menu__caret"></button></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/wiki/security/android"><span title="安全：Android" class="linkLabel_WmDU">安全：Android</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/wiki/security/bin"><span title="安全：二进制" class="linkLabel_WmDU">安全：二进制</span></a></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="/docs/wiki/security/blockchain"><span title="安全：区块链" class="categoryLinkLabel_W154">安全：区块链</span></a><button aria-label="展开侧边栏分类 &#x27;安全：区块链&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex="0" href="/docs/wiki/security/pqc/contents"><span title="安全：后量子密码" class="categoryLinkLabel_W154">安全：后量子密码</span></a><button aria-label="折叠侧边栏分类 &#x27;安全：后量子密码&#x27;" aria-expanded="true" type="button" class="clean-btn menu__caret"></button></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" tabindex="0" href="/docs/wiki/security/pqc/falcon"><span title="Falcon 与 FN-DSA：NTRU 格上的紧凑签名" class="linkLabel_WmDU">Falcon 与 FN-DSA：NTRU 格上的紧凑签名</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-4 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/wiki/security/pqc/post-quantum-cryptography"><span title="后量子密码学：从量子威胁到 ML-DSA" class="linkLabel_WmDU">后量子密码学：从量子威胁到 ML-DSA</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-3 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="/docs/wiki/security/web"><span title="安全：Web" class="categoryLinkLabel_W154">安全：Web</span></a><button aria-label="展开侧边栏分类 &#x27;安全：Web&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li></ul></li></ul></li></ul></nav><button type="button" title="收起侧边栏" aria-label="收起侧边栏" class="button button--secondary button--outline collapseSidebarButton_PEFL"><svg width="20" height="20" aria-hidden="true" class="collapseSidebarButtonIcon_kv0_"><g fill="#7a7a7a"><path d="M9.992 10.023c0 .2-.062.399-.172.547l-4.996 7.492a.982.982 0 01-.828.454H1c-.55 0-1-.453-1-1 0-.2.059-.403.168-.551l4.629-6.942L.168 3.078A.939.939 0 010 2.528c0-.548.45-.997 1-.997h2.996c.352 0 .649.18.828.45L9.82 9.472c.11.148.172.347.172.55zm0 0"></path><path d="M19.98 10.023c0 .2-.058.399-.168.547l-4.996 7.492a.987.987 0 01-.828.454h-3c-.547 0-.996-.453-.996-1 0-.2.059-.403.168-.551l4.625-6.942-4.625-6.945a.939.939 0 01-.168-.55 1 1 0 01.996-.997h3c.348 0 .649.18.828.45l4.996 7.492c.11.148.168.347.168.55zm0 0"></path></g></svg></button></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">本页总览</button></div><div class="theme-doc-markdown markdown"><header><h1>Falcon 与 FN-DSA：NTRU 格上的紧凑签名</h1></header>
+<blockquote>
+<p>本文是学习笔记，不是标准文本。Falcon 的参数、编码和测试向量以 Falcon 规范和最终 FIPS 206 为准。</p>
+</blockquote>
+<p>Falcon 全称 <strong>Fast-Fourier Lattice-based Compact Signatures over NTRU</strong>。它是 NIST PQC 项目中“紧凑签名”的代表：签名比 ML-DSA 小得多，但签名过程更复杂，依赖 NTRU 陷门、高斯采样和浮点 FFT。</p>
+<p>阅读路线：</p>
+<ol>
+<li class="">第 1–2 节：Falcon 的定位，以及它和 ML-DSA 的根本区别。</li>
+<li class="">第 3–4 节：NTRU 格、陷门和密钥生成。</li>
+<li class="">第 5–6 节：GPV 哈希签名与快速傅里叶采样。</li>
+<li class="">第 7–9 节：压缩、安全性和 FIPS 206 现状。</li>
+<li class="">第 10–11 节：对比与选型。</li>
+</ol>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="1-定位与标准化状态">1. 定位与标准化状态<a href="#1-定位与标准化状态" class="hash-link" aria-label="1. 定位与标准化状态的直接链接" title="1. 定位与标准化状态的直接链接" translate="no">​</a></h2>
+<p>Falcon 在 2017 年提交 NIST PQC 第一轮，2022 年被 NIST 选中，与 Kyber、Dilithium、SPHINCS+ 一起进入标准化。它的设计目标很明确：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">最小化 |公钥| + |签名|</span><br></span></code></pre></div></div>
+<p>这决定了它走 <strong>hash-and-sign</strong> 路线，而不是 ML-DSA 的 Fiat-Shamir 路线。</p>
+<table><thead><tr><th>项目</th><th>状态</th></tr></thead><tbody><tr><td>Falcon 参考实现</td><td>可用，规范 v1.2（2020-10）</td></tr><tr><td>NIST 选中</td><td>2022-07</td></tr><tr><td>正式标准</td><td>FIPS 206，名称 FN-DSA</td></tr><tr><td>草案</td><td>截至 2026 年底尚未发布</td></tr><tr><td>2026-09 动态</td><td>NIST 表示新版 FN-DSA 将改用定点算术</td></tr></tbody></table>
+<div class="theme-admonition theme-admonition-note admonition_xJq3 alert alert--secondary"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 14 16"><path fill-rule="evenodd" d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"></path></svg></span>备注</div><div class="admonitionContent_BuS1"><p>Falcon 和 FN-DSA 不是同一个东西。Falcon 是提交给 NIST 的算法；FN-DSA 是 FIPS 206 里的标准化版本，可能会改编码、改采样、改参数，甚至不兼容 Falcon 参考实现。</p></div></div>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="2-和-ml-dsa-的范式区别">2. 和 ML-DSA 的范式区别<a href="#2-和-ml-dsa-的范式区别" class="hash-link" aria-label="2. 和 ML-DSA 的范式区别的直接链接" title="2. 和 ML-DSA 的范式区别的直接链接" translate="no">​</a></h2>
+<table><thead><tr><th></th><th>ML-DSA</th><th>Falcon</th></tr></thead><tbody><tr><td>范式</td><td>Fiat-Shamir with aborts</td><td>Hash-and-sign（GPV）</td></tr><tr><td>困难问题</td><td>MLWE + SelfTargetMSIS</td><td>NTRU 格</td></tr><tr><td>公钥</td><td><code>t = A·s₁ + s₂</code></td><td><code>h = g/f mod q</code></td></tr><tr><td>私钥</td><td>短向量 <code>s₁, s₂</code></td><td>短基 <code>(f, g, F, G)</code></td></tr><tr><td>签名内容</td><td>挑战 <code>c̃</code> + 响应 <code>z</code> + hint <code>h</code></td><td>salt + 压缩的短向量 <code>s₂</code></td></tr><tr><td>签名大小</td><td>2.4–4.6 KB</td><td>0.65–1.46 KB</td></tr><tr><td>签名速度</td><td>快，但要拒绝重试</td><td>较慢，高斯采样</td></tr><tr><td>验证速度</td><td>快</td><td>很快</td></tr><tr><td>实现难度</td><td>中等</td><td>高（浮点、陷门、密钥生成）</td></tr><tr><td>标准</td><td>FIPS 204</td><td>FIPS 206（未发布）</td></tr></tbody></table>
+<p>一句话：</p>
+<ul>
+<li class=""><strong>ML-DSA</strong>：证明“我知道一个短向量”，用 Fiat-Shamir 把交互式 sigma 协议变成签名。</li>
+<li class=""><strong>Falcon</strong>：直接把“一个短向量”作为签名，验证者检查它短且落在正确的陪集里。</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="3-ntru-格">3. NTRU 格<a href="#3-ntru-格" class="hash-link" aria-label="3. NTRU 格的直接链接" title="3. NTRU 格的直接链接" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="31-环与参数">3.1 环与参数<a href="#31-环与参数" class="hash-link" aria-label="3.1 环与参数的直接链接" title="3.1 环与参数的直接链接" translate="no">​</a></h3>
+<p>Falcon 在环上工作：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">R_q = Z_q[x] / (xⁿ + 1)</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">n = 512 或 1024</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">q = 12289 = 12·1024 + 1</span><br></span></code></pre></div></div>
+<p><code>q</code> 是 NTT 友好的：<code>q ≡ 1 (mod 2n)</code>，可以做长度 <code>n</code> 的 NTT。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="32-公钥与-ntru-方程">3.2 公钥与 NTRU 方程<a href="#32-公钥与-ntru-方程" class="hash-link" aria-label="3.2 公钥与 NTRU 方程的直接链接" title="3.2 公钥与 NTRU 方程的直接链接" translate="no">​</a></h3>
+<p>选两个短多项式 <code>f, g ∈ R</code>，要求 <code>f</code> 在模 <code>q</code> 下可逆：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">h = g / f  (mod q)</span><br></span></code></pre></div></div>
+<p><code>h</code> 是公钥，<code>f, g</code> 是私钥的一部分。</p>
+<p>为了得到一组“短基”，还需要 <code>F, G</code> 满足 <strong>NTRU 方程</strong>：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">f·G − g·F = q</span><br></span></code></pre></div></div>
+<p>这保证矩阵</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">B = [ g  −f ]</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">    [ G  −F ]</span><br></span></code></pre></div></div>
+<p>的行列式是 <code>q</code>，而且两行都相对短。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="33-秘密基与公开基">3.3 秘密基与公开基<a href="#33-秘密基与公开基" class="hash-link" aria-label="3.3 秘密基与公开基的直接链接" title="3.3 秘密基与公开基的直接链接" translate="no">​</a></h3>
+<p>NTRU 格定义为：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">L = { (u, v) ∈ Z^{2n} | u + v·h ≡ 0 (mod q) }</span><br></span></code></pre></div></div>
+<p>两组基生成同一个格：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">秘密短基 B = [ g  −f ]      公开坏基 = [ q   0 ]</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">             [ G  −F ]                [ −h  1 ]</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">det(B) = fG − gF = q         det = q</span><br></span></code></pre></div></div>
+<p>验证一下秘密基确实在格里：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">g + (−f)·h = g − f·(g/f) = 0</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">G + (−F)·h = G − F·(g/f) = (Gf − Fg)/f = q/f ≡ 0  (mod q)</span><br></span></code></pre></div></div>
+<p>公开基也在格里：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">q + 0·h = q ≡ 0</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">(−h) + 1·h = 0</span><br></span></code></pre></div></div>
+<p>区别在于：秘密基的向量短，公开基的向量长而倾斜。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="34-为什么这是陷门">3.4 为什么这是陷门<a href="#34-为什么这是陷门" class="hash-link" aria-label="3.4 为什么这是陷门的直接链接" title="3.4 为什么这是陷门的直接链接" translate="no">​</a></h3>
+<p>同一个格，基的好坏决定了 SVP/CVP 的难度：</p>
+<ul>
+<li class=""><strong>好基</strong>：短、接近正交，用 Gram–Schmidt 和采样就能找到短向量。</li>
+<li class=""><strong>坏基</strong>：长、严重倾斜，很难直接找短向量。</li>
+</ul>
+<p>Falcon 的陷门就是：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">公钥：h（坏基）</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">私钥：(f, g, F, G)（好基）</span><br></span></code></pre></div></div>
+<p>给定 <code>h</code>，恢复 <code>(f, g)</code> 就是 NTRU 问题；没有好基，伪造签名就要在 NTRU 格里解 CVP/SVP。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="4-密钥生成">4. 密钥生成<a href="#4-密钥生成" class="hash-link" aria-label="4. 密钥生成的直接链接" title="4. 密钥生成的直接链接" translate="no">​</a></h2>
+<p>Falcon 的密钥生成比 ML-DSA 复杂得多：</p>
+<ol>
+<li class="">从离散高斯分布采样 <code>f, g</code>，标准差约为 <code>σ_{f,g} ≈ 1.17·sqrt(q/(2n))</code>。</li>
+<li class="">检查 <code>f</code> 模 <code>q</code> 可逆，且 <code>‖(f, g)‖</code> 不太大；否则重来。</li>
+<li class="">解 NTRU 方程 <code>fG − gF = q</code>，得到 <code>F, G</code>。</li>
+<li class="">检查 <code>‖(F, G)‖</code> 也足够小；否则重来。</li>
+<li class="">计算 <code>h = g/f mod q</code>。</li>
+<li class="">编码公钥和私钥。</li>
+</ol>
+<p>第 3 步是难点。它不是普通线性方程，而是在代数数域里递归求解：</p>
+<ul>
+<li class="">用域范数把问题降到更小的子域；</li>
+<li class="">用扩展欧几里得算法解小规模 NTRU 方程；</li>
+<li class="">再逐层提升回原环。</li>
+</ul>
+<p>这也是为什么 Falcon 的密钥生成代码很长，且侧信道面较大。</p>
+<p>参考实现的数量级（Intel i5-8259U，2.3 GHz）：</p>
+<table><thead><tr><th></th><th>Falcon-512</th><th>Falcon-1024</th></tr></thead><tbody><tr><td>keygen 时间</td><td>8.64 ms</td><td>27.45 ms</td></tr><tr><td>keygen 内存</td><td>14 KB</td><td>28 KB</td></tr></tbody></table>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="5-gpv-哈希签名">5. GPV 哈希签名<a href="#5-gpv-哈希签名" class="hash-link" aria-label="5. GPV 哈希签名的直接链接" title="5. GPV 哈希签名的直接链接" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="51-签名流程">5.1 签名流程<a href="#51-签名流程" class="hash-link" aria-label="5.1 签名流程的直接链接" title="5.1 签名流程的直接链接" translate="no">​</a></h3>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">消息 m</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  │</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  ├─ 选 40 字节 salt r</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  ├─ c = HashToPoint(r || m)          # c ∈ R_q</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  │</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  ├─ 用秘密短基采样 (s₁, s₂)</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  │      s₁ + s₂·h ≡ c  (mod q)</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  │</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  └─ 签名 = (r, compress(s₂))</span><br></span></code></pre></div></div>
+<p>核心是找到一个<strong>短向量</strong> <code>(s₁, s₂)</code>，落在正确的陪集里：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">s₁ + s₂·h = c</span><br></span></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="52-验证流程">5.2 验证流程<a href="#52-验证流程" class="hash-link" aria-label="5.2 验证流程的直接链接" title="5.2 验证流程的直接链接" translate="no">​</a></h3>
+<p>验证者拿到 <code>(r, s₂)</code>：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">c  = HashToPoint(r || m)</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">s₁ = c − s₂·h  (mod q)</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">检查：‖(s₁, s₂)‖² ≤ β²</span><br></span></code></pre></div></div>
+<p>如果成立，就接受；否则拒绝。</p>
+<p>注意：<strong>签名只发送 <code>s₂</code>，<code>s₁</code> 由验证者算出来</strong>。这是 Falcon 签名比 ML-DSA 小的重要原因。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="53-为什么这是-cvp">5.3 为什么这是 CVP<a href="#53-为什么这是-cvp" class="hash-link" aria-label="5.3 为什么这是 CVP的直接链接" title="5.3 为什么这是 CVP的直接链接" translate="no">​</a></h3>
+<p>签名方程可以改写为：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">(s₁, s₂) − (c, 0) ∈ L</span><br></span></code></pre></div></div>
+<p>也就是说，<code>(s₁, s₂)</code> 是陪集 <code>(c, 0) + L</code> 中的一个短向量。找它的过程，就是在 NTRU 格里解 <strong>CVP</strong>（最近向量问题）：</p>
+<ul>
+<li class="">目标点是 <code>(c, 0)</code>；</li>
+<li class="">格是 <code>L</code>；</li>
+<li class="">最近的格点加上目标点，就是短向量 <code>(s₁, s₂)</code>。</li>
+</ul>
+<p>伪造签名 = 在随机陪集里找短向量 = NTRU 格上的 CVP/SVP。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="6-快速傅里叶采样">6. 快速傅里叶采样<a href="#6-快速傅里叶采样" class="hash-link" aria-label="6. 快速傅里叶采样的直接链接" title="6. 快速傅里叶采样的直接链接" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="61-采样问题">6.1 采样问题<a href="#61-采样问题" class="hash-link" aria-label="6.1 采样问题的直接链接" title="6.1 采样问题的直接链接" translate="no">​</a></h3>
+<p>签名的安全性要求 <code>(s₁, s₂)</code> 服从<strong>离散高斯分布</strong>，而不是随便找一个短向量。原因：</p>
+<ul>
+<li class="">如果采样分布有偏差，会泄露私钥信息；</li>
+<li class="">GPV 的安全性证明依赖采样分布与理想高斯分布足够接近。</li>
+</ul>
+<p>通用做法是 Klein/GPV 采样器：用 Gram–Schmidt 正交化，逐个系数采样。但朴素实现是 <code>O(n²)</code> 或更慢，对 <code>n = 1024</code> 不够快。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="62-ffsampling">6.2 ffSampling<a href="#62-ffsampling" class="hash-link" aria-label="6.2 ffSampling的直接链接" title="6.2 ffSampling的直接链接" translate="no">​</a></h3>
+<p>Falcon 用 <strong>fast Fourier sampling（ffSampling）</strong>：</p>
+<ol>
+<li class="">把秘密基递归分解成 2×2 块。</li>
+<li class="">用 FFT 做多项式乘法，计算 Gram–Schmidt 范数。</li>
+<li class="">在每个块上采样离散高斯系数。</li>
+<li class="">递归回代，得到完整的 <code>(s₁, s₂)</code>。</li>
+</ol>
+<p>复杂度大约是 <code>O(n log n)</code> 到 <code>O(n log² n)</code>，比通用采样快得多。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="63-浮点问题">6.3 浮点问题<a href="#63-浮点问题" class="hash-link" aria-label="6.3 浮点问题的直接链接" title="6.3 浮点问题的直接链接" translate="no">​</a></h3>
+<p>ffSampling 依赖<strong>双精度浮点</strong>：</p>
+<ul>
+<li class="">Gram–Schmidt 范数和高斯参数是实数；</li>
+<li class="">FFT 的舍入误差必须控制得很小；</li>
+<li class="">不同平台、编译器、FPU 可能给出不同结果。</li>
+</ul>
+<p>这带来三个问题：</p>
+<ol>
+<li class=""><strong>可移植性</strong>：同一份签名代码在不同平台可能产生不同签名。</li>
+<li class=""><strong>常数时间</strong>：浮点运算的时序难以完全固定。</li>
+<li class=""><strong>标准验证</strong>：NIST 希望有稳定、可复现、适合 FIPS 140 验证的实现。</li>
+</ol>
+<p>这也是 FN-DSA 标准化被拖慢的核心原因。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="7-压缩与尺寸">7. 压缩与尺寸<a href="#7-压缩与尺寸" class="hash-link" aria-label="7. 压缩与尺寸的直接链接" title="7. 压缩与尺寸的直接链接" translate="no">​</a></h2>
+<p><code>s₂</code> 的系数服从离散高斯，绝大多数接近 0。Falcon 用类似 Golomb–Rice 的变长编码压缩：</p>
+<ul>
+<li class="">小系数用短码；</li>
+<li class="">大系数用长码；</li>
+<li class="">签名里还包含 40 字节 salt 和头部。</li>
+</ul>
+<p>Falcon 有三种签名格式：</p>
+<table><thead><tr><th>格式</th><th>特点</th></tr></thead><tbody><tr><td><strong>Compressed</strong></td><td>默认，平均最短，但长度可变</td></tr><tr><td><strong>Padded</strong></td><td>固定长度，方便协议预算</td></tr><tr><td><strong>CT</strong></td><td>固定长度，常数时间处理，最大</td></tr></tbody></table>
+<p>参数与尺寸：</p>
+<table><thead><tr><th></th><th>Falcon-512</th><th>Falcon-1024</th></tr></thead><tbody><tr><td>NIST 类别</td><td>1</td><td>5</td></tr><tr><td>环维度 <code>n</code></td><td>512</td><td>1024</td></tr><tr><td>模数 <code>q</code></td><td>12289</td><td>12289</td></tr><tr><td>标准差 <code>σ</code></td><td>165.74</td><td>168.39</td></tr><tr><td>最大范数平方 <code>⌊β²⌋</code></td><td>34,034,726</td><td>70,265,242</td></tr><tr><td>公钥</td><td>897 B</td><td>1793 B</td></tr><tr><td>私钥</td><td>1281 B</td><td>2305 B</td></tr><tr><td>压缩签名（平均）</td><td>约 652 B</td><td>约 1261 B</td></tr><tr><td>压缩签名（最大）</td><td>752 B</td><td>1462 B</td></tr><tr><td>Padded 签名</td><td>666 B</td><td>1280 B</td></tr><tr><td>CT 签名</td><td>809 B</td><td>1577 B</td></tr></tbody></table>
+<p>公钥每个系数用 14 bit 编码，因为 <code>q = 12289 &lt; 2¹⁴ = 16384</code>。</p>
+<div class="theme-admonition theme-admonition-note admonition_xJq3 alert alert--secondary"><div class="admonitionHeading_Gvgb"><span class="admonitionIcon_Rf37"><svg viewBox="0 0 14 16"><path fill-rule="evenodd" d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"></path></svg></span>备注</div><div class="admonitionContent_BuS1"><p>很多资料把 666 B / 1280 B 写成“Falcon 签名大小”，这其实是 <strong>Padded</strong> 格式。Compressed 格式平均更短，但最大可到 752 B / 1462 B。协议设计要明确用哪种格式。</p></div></div>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="8-安全性">8. 安全性<a href="#8-安全性" class="hash-link" aria-label="8. 安全性的直接链接" title="8. 安全性的直接链接" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="81-ntru-假设">8.1 NTRU 假设<a href="#81-ntru-假设" class="hash-link" aria-label="8.1 NTRU 假设的直接链接" title="8.1 NTRU 假设的直接链接" translate="no">​</a></h3>
+<p>Falcon 的安全性主要基于 <strong>NTRU 问题</strong>：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">给定 h = g/f mod q，找短多项式 f, g</span><br></span></code></pre></div></div>
+<p>这是 NTRU 格上的 SVP。NTRU 从 1998 年提出至今，经历了大量密码分析，没有已知的量子多项式算法。</p>
+<p>伪造签名则是在随机陪集里找短向量，等价于 NTRU 格上的 CVP。GPV 框架在随机预言机模型下给出了基于 SIS 的归约（针对 NTRU 格实例）。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="82-参数与安全级别">8.2 参数与安全级别<a href="#82-参数与安全级别" class="hash-link" aria-label="8.2 参数与安全级别的直接链接" title="8.2 参数与安全级别的直接链接" translate="no">​</a></h3>
+<p>Falcon 规范给出的安全估计（core-SVP 模型，启发式）：</p>
+<table><thead><tr><th></th><th>Falcon-512</th><th>Falcon-1024</th></tr></thead><tbody><tr><td>NIST 类别</td><td>1</td><td>5</td></tr><tr><td>密钥恢复 BKZ 块大小</td><td>458</td><td>936</td></tr><tr><td>伪造 BKZ 块大小</td><td>411</td><td>952</td></tr><tr><td>经典 core-SVP（密钥/伪造）</td><td>133 / 120</td><td>273 / 277</td></tr><tr><td>量子 core-SVP（密钥/伪造）</td><td>121 / 108</td><td>248 / 252</td></tr></tbody></table>
+<p>这些数字是<strong>估算</strong>，不是证明。它们说明 Falcon-512 大致相当于 128-bit 经典安全，Falcon-1024 大致相当于 256-bit。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="83-与-lwe-的差异">8.3 与 LWE 的差异<a href="#83-与-lwe-的差异" class="hash-link" aria-label="8.3 与 LWE 的差异的直接链接" title="8.3 与 LWE 的差异的直接链接" translate="no">​</a></h3>
+<p>ML-DSA 的 MLWE 有从 worst-case GapSVP 到 average-case LWE 的归约；NTRU 没有这么干净的 worst-case 归约。</p>
+<p>这不意味着 NTRU 不安全，而是说：</p>
+<ul>
+<li class="">它的安全更多依赖 20 多年的密码分析经验；</li>
+<li class="">参数估计的保守程度很重要；</li>
+<li class="">学术界一直在研究 NTRU 格的具体攻击和归约。</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="84-实现安全">8.4 实现安全<a href="#84-实现安全" class="hash-link" aria-label="8.4 实现安全的直接链接" title="8.4 实现安全的直接链接" translate="no">​</a></h3>
+<p>Falcon 的实现风险比 ML-DSA 更大：</p>
+<ul>
+<li class=""><strong>采样偏差</strong>：高斯采样器必须精确；偏差会泄露私钥。</li>
+<li class=""><strong>浮点侧信道</strong>：FFT 和浮点运算的时序可能泄露信息。</li>
+<li class=""><strong>故障攻击</strong>：签名过程中的故障可能恢复私钥。</li>
+<li class=""><strong>密钥生成侧信道</strong>：NTRU 方程求解也可能泄露。</li>
+<li class=""><strong>编码溢出</strong>：压缩签名可能超出预算，需要重启；Falcon-1024 的溢出概率比 Falcon-512 高得多。</li>
+</ul>
+<p>所以 Falcon 的实现必须经过严格的侧信道和故障注入测试，不能随便“照着公式写一个”。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="9-fips-206--fn-dsa">9. FIPS 206 / FN-DSA<a href="#9-fips-206--fn-dsa" class="hash-link" aria-label="9. FIPS 206 / FN-DSA的直接链接" title="9. FIPS 206 / FN-DSA的直接链接" translate="no">​</a></h2>
+<p>Falcon 2022 年就被 NIST 选中，但 FIPS 206（FN-DSA）到 2026 年底还没有正式草案。原因主要有三：</p>
+<ol>
+<li class=""><strong>浮点不可移植</strong>：签名和密钥生成依赖双精度浮点，跨平台结果不一致。</li>
+<li class=""><strong>密钥生成复杂</strong>：NTRU 方程求解、域范数、递归分解，参考实现很长。</li>
+<li class=""><strong>侧信道面大</strong>：高斯采样、FFT、浮点运算都可能泄露。</li>
+</ol>
+<p>2026 年 9 月，NIST 表示新版 FN-DSA 方案将改用<strong>定点算术</strong>，以规避浮点问题。这意味着：</p>
+<ul>
+<li class="">FN-DSA 可能和现在的 Falcon 参考实现<strong>不兼容</strong>；</li>
+<li class="">参数编码、签名格式、甚至采样算法都可能调整；</li>
+<li class="">生产系统如果现在要用 Falcon，必须明确“这是 Falcon，不是 FN-DSA”，并接受未来迁移成本。</li>
+</ul>
+<p>截至 2026 年底：</p>
+<ul>
+<li class=""><strong>Falcon</strong>：参考实现可用，但还不是 FIPS 标准。</li>
+<li class=""><strong>FN-DSA</strong>：FIPS 206 的正式名字，草案未出，预计用定点算术重写。</li>
+<li class=""><strong>NIST IR 8547</strong>：把 FN-DSA 列为正在开发的签名标准，不作为当前默认。</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="10-与-ml-dsaslh-dsa-的对比">10. 与 ML-DSA、SLH-DSA 的对比<a href="#10-与-ml-dsaslh-dsa-的对比" class="hash-link" aria-label="10. 与 ML-DSA、SLH-DSA 的对比的直接链接" title="10. 与 ML-DSA、SLH-DSA 的对比的直接链接" translate="no">​</a></h2>
+<table><thead><tr><th></th><th>ML-DSA</th><th>Falcon / FN-DSA</th><th>SLH-DSA</th></tr></thead><tbody><tr><td>假设</td><td>MLWE + SelfTargetMSIS</td><td>NTRU 格</td><td>哈希函数</td></tr><tr><td>范式</td><td>Fiat-Shamir with aborts</td><td>Hash-and-sign（GPV）</td><td>哈希树</td></tr><tr><td>公钥</td><td>1.3–2.6 KB</td><td>0.9–1.8 KB</td><td>32–64 B</td></tr><tr><td>签名</td><td>2.4–4.6 KB</td><td>0.65–1.46 KB</td><td>7.9–29.8 KB</td></tr><tr><td>签名速度</td><td>快</td><td>较慢</td><td>慢</td></tr><tr><td>验证速度</td><td>快</td><td>很快</td><td>较慢</td></tr><tr><td>实现复杂度</td><td>中</td><td>高</td><td>低</td></tr><tr><td>标准</td><td>FIPS 204</td><td>FIPS 206（未出）</td><td>FIPS 205</td></tr></tbody></table>
+<p>一个粗略的选型：</p>
+<ul>
+<li class=""><strong>默认签名</strong>：ML-DSA-65。</li>
+<li class=""><strong>签名尺寸敏感、验证端性能敏感</strong>：Falcon/FN-DSA。</li>
+<li class=""><strong>需要非格假设、保守备份</strong>：SLH-DSA。</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="11-工程选型与注意事项">11. 工程选型与注意事项<a href="#11-工程选型与注意事项" class="hash-link" aria-label="11. 工程选型与注意事项的直接链接" title="11. 工程选型与注意事项的直接链接" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="111-适合-falcon-的场景">11.1 适合 Falcon 的场景<a href="#111-适合-falcon-的场景" class="hash-link" aria-label="11.1 适合 Falcon 的场景的直接链接" title="11.1 适合 Falcon 的场景的直接链接" translate="no">​</a></h3>
+<ul>
+<li class="">带宽或存储非常紧张：DNSSEC、嵌入式、智能卡、某些区块链交易。</li>
+<li class="">验证端性能敏感：Falcon 验证只需要一次 NTT 乘法 + 范数检查，非常快。</li>
+<li class="">可以接受复杂签名端：签名服务器有足够 CPU 和浮点能力。</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="112-不适合的场景">11.2 不适合的场景<a href="#112-不适合的场景" class="hash-link" aria-label="11.2 不适合的场景的直接链接" title="11.2 不适合的场景的直接链接" translate="no">​</a></h3>
+<ul>
+<li class="">需要 HSM 支持：目前 Falcon 的 HSM 支持远少于 ML-DSA。</li>
+<li class="">需要常数时间签名：Falcon 的浮点采样很难做严格常数时间。</li>
+<li class="">需要长期标准稳定性：FN-DSA 还没定稿，未来可能不兼容。</li>
+<li class="">资源极小的设备：密钥生成内存和时间都不低。</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="113-协议设计注意">11.3 协议设计注意<a href="#113-协议设计注意" class="hash-link" aria-label="11.3 协议设计注意的直接链接" title="11.3 协议设计注意的直接链接" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>签名是变长的</strong>：Compressed 格式长度可变，协议要有长度字段和上限；需要定长就用 Padded。</li>
+<li class=""><strong>salt 是签名的一部分</strong>：40 字节，必须随消息一起验证。</li>
+<li class=""><strong>公钥是 14 bit/系数</strong>：不要假设字节对齐。</li>
+<li class=""><strong>范数检查用 embedding norm</strong>：不是简单的系数平方和；实现要按规范做。</li>
+<li class=""><strong>拒绝循环</strong>：签名可能因范数或编码溢出重启，注意时序和资源上限。</li>
+<li class=""><strong>版本区分</strong>：Falcon 和 FN-DSA 未来可能不兼容，协议要有算法标识和版本号。</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="12-一条主线">12. 一条主线<a href="#12-一条主线" class="hash-link" aria-label="12. 一条主线的直接链接" title="12. 一条主线的直接链接" translate="no">​</a></h2>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">NTRU 陷门</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  f·G − g·F = q</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  h = g/f mod q</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 秘密短基 (f, g, F, G)</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 公开坏基 h</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → GPV：把消息哈希成 c，采样短向量 (s₁, s₂)</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → s₁ + s₂·h = c</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 签名只发 s₂，验证者恢复 s₁ 并检查范数</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 快速傅里叶采样 + 变长压缩</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → Falcon / FN-DSA</span><br></span></code></pre></div></div>
+<p>Falcon 的核心贡献是：</p>
+<blockquote>
+<p>用 NTRU 格的短基作为陷门，配合 GPV 框架和快速傅里叶采样，做出<strong>签名只有几百字节</strong>的格签名。</p>
+</blockquote>
+<p>代价是：</p>
+<blockquote>
+<p>签名端复杂、依赖浮点、侧信道难防、标准化慢。</p>
+</blockquote>
+<p>这也是为什么 NIST 把 ML-DSA 作为主签名，而把 Falcon 作为“紧凑签名”的补充，而不是默认选择。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="参考">参考<a href="#参考" class="hash-link" aria-label="参考的直接链接" title="参考的直接链接" translate="no">​</a></h2>
+<ul>
+<li class="">Falcon 规范 v1.2, <em>Fast-Fourier Lattice-based Compact Signatures over NTRU</em>, 2020.</li>
+<li class="">NIST FIPS 206（FN-DSA），草案制定中。</li>
+<li class="">NIST IR 8547, <em>Transition to Post-Quantum Cryptography Standards</em>, final, October 2026.</li>
+<li class="">Gentry, Peikert, Vaikuntanathan, <em>Trapdoors for Hard Lattices and New Cryptographic Constructions</em>, 2008.</li>
+<li class="">Ducas, Prest, <em>Fast Fourier Orthogonalization</em>, 2016.</li>
+<li class="">Prest, <em>Gaussian Sampling in Lattice-Based Cryptography</em>, 2017.</li>
+<li class=""><em>A Closer Look at Falcon</em>, Cryptology ePrint Archive, 2024/1769.</li>
+</ul></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="文件选项卡"><a class="pagination-nav__link pagination-nav__link--prev" href="/docs/wiki/security/pqc/contents"><div class="pagination-nav__sublabel">上一页</div><div class="pagination-nav__label">安全：后量子密码</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/docs/wiki/security/pqc/post-quantum-cryptography"><div class="pagination-nav__sublabel">下一页</div><div class="pagination-nav__label">后量子密码学：从量子威胁到 ML-DSA</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#1-定位与标准化状态" class="table-of-contents__link toc-highlight">1. 定位与标准化状态</a></li><li><a href="#2-和-ml-dsa-的范式区别" class="table-of-contents__link toc-highlight">2. 和 ML-DSA 的范式区别</a></li><li><a href="#3-ntru-格" class="table-of-contents__link toc-highlight">3. NTRU 格</a><ul><li><a href="#31-环与参数" class="table-of-contents__link toc-highlight">3.1 环与参数</a></li><li><a href="#32-公钥与-ntru-方程" class="table-of-contents__link toc-highlight">3.2 公钥与 NTRU 方程</a></li><li><a href="#33-秘密基与公开基" class="table-of-contents__link toc-highlight">3.3 秘密基与公开基</a></li><li><a href="#34-为什么这是陷门" class="table-of-contents__link toc-highlight">3.4 为什么这是陷门</a></li></ul></li><li><a href="#4-密钥生成" class="table-of-contents__link toc-highlight">4. 密钥生成</a></li><li><a href="#5-gpv-哈希签名" class="table-of-contents__link toc-highlight">5. GPV 哈希签名</a><ul><li><a href="#51-签名流程" class="table-of-contents__link toc-highlight">5.1 签名流程</a></li><li><a href="#52-验证流程" class="table-of-contents__link toc-highlight">5.2 验证流程</a></li><li><a href="#53-为什么这是-cvp" class="table-of-contents__link toc-highlight">5.3 为什么这是 CVP</a></li></ul></li><li><a href="#6-快速傅里叶采样" class="table-of-contents__link toc-highlight">6. 快速傅里叶采样</a><ul><li><a href="#61-采样问题" class="table-of-contents__link toc-highlight">6.1 采样问题</a></li><li><a href="#62-ffsampling" class="table-of-contents__link toc-highlight">6.2 ffSampling</a></li><li><a href="#63-浮点问题" class="table-of-contents__link toc-highlight">6.3 浮点问题</a></li></ul></li><li><a href="#7-压缩与尺寸" class="table-of-contents__link toc-highlight">7. 压缩与尺寸</a></li><li><a href="#8-安全性" class="table-of-contents__link toc-highlight">8. 安全性</a><ul><li><a href="#81-ntru-假设" class="table-of-contents__link toc-highlight">8.1 NTRU 假设</a></li><li><a href="#82-参数与安全级别" class="table-of-contents__link toc-highlight">8.2 参数与安全级别</a></li><li><a href="#83-与-lwe-的差异" class="table-of-contents__link toc-highlight">8.3 与 LWE 的差异</a></li><li><a href="#84-实现安全" class="table-of-contents__link toc-highlight">8.4 实现安全</a></li></ul></li><li><a href="#9-fips-206--fn-dsa" class="table-of-contents__link toc-highlight">9. FIPS 206 / FN-DSA</a></li><li><a href="#10-与-ml-dsaslh-dsa-的对比" class="table-of-contents__link toc-highlight">10. 与 ML-DSA、SLH-DSA 的对比</a></li><li><a href="#11-工程选型与注意事项" class="table-of-contents__link toc-highlight">11. 工程选型与注意事项</a><ul><li><a href="#111-适合-falcon-的场景" class="table-of-contents__link toc-highlight">11.1 适合 Falcon 的场景</a></li><li><a href="#112-不适合的场景" class="table-of-contents__link toc-highlight">11.2 不适合的场景</a></li><li><a href="#113-协议设计注意" class="table-of-contents__link toc-highlight">11.3 协议设计注意</a></li></ul></li><li><a href="#12-一条主线" class="table-of-contents__link toc-highlight">12. 一条主线</a></li><li><a href="#参考" class="table-of-contents__link toc-highlight">参考</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Docs</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/docs">Intro</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Internal</div><ul class="footer__items clean-list"><li class="footer__item"><a href="http://note.lab" target="_blank" rel="noopener noreferrer" class="footer__link-item">Note<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="http://nas.lab" target="_blank" rel="noopener noreferrer" class="footer__link-item">NAS<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">More</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/blog">Blog</a></li><li class="footer__item"><a href="https://github.com/dubuqingfeng" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Dubuqingfeng, Inc.</div></div></div></footer></div>
+</body>
+</html>

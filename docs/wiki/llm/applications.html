@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hans" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-wiki/llm/applications" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.9.2">
+<title data-rh="true">应用：RAG 与 Agent | Dubuqingfeng</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://dubuqingfeng.xyz/docs/wiki/llm/applications"><meta data-rh="true" property="og:locale" content="zh_Hans"><meta data-rh="true" name="docusaurus_locale" content="zh-Hans"><meta data-rh="true" name="docsearch:language" content="zh-Hans"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="应用：RAG 与 Agent | Dubuqingfeng"><meta data-rh="true" name="description" content="RAG 的切块、检索、重排、上下文组装，Agent 的工具调用、MCP、沙箱、权限和 prompt injection 防护。"><meta data-rh="true" property="og:description" content="RAG 的切块、检索、重排、上下文组装，Agent 的工具调用、MCP、沙箱、权限和 prompt injection 防护。"><link data-rh="true" rel="icon" href="/img/favicon.ico"><link data-rh="true" rel="canonical" href="https://dubuqingfeng.xyz/docs/wiki/llm/applications"><link data-rh="true" rel="alternate" href="https://dubuqingfeng.xyz/docs/wiki/llm/applications" hreflang="zh-Hans"><link data-rh="true" rel="alternate" href="https://dubuqingfeng.xyz/docs/wiki/llm/applications" hreflang="x-default"><link rel="alternate" type="application/rss+xml" href="/blog/rss.xml" title="Dubuqingfeng RSS Feed">
+<link rel="alternate" type="application/atom+xml" href="/blog/atom.xml" title="Dubuqingfeng Atom Feed"><link rel="stylesheet" href="/assets/css/styles.b7fc67f0.css">
+<script src="/assets/js/runtime~main.cf38d31a.js" defer="defer"></script>
+<script src="/assets/js/main.5aed9e9b.js" defer="defer"></script>
+</head>
+<body class="navigation-with-keyboard">
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||"light"),document.documentElement.setAttribute("data-theme-choice",t||"light")}(),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><div role="region" aria-label="跳到主要内容"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">跳到主要内容</a></div><nav aria-label="主导航" class="theme-layout-navbar navbar navbar--fixed-top"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="切换导航栏" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="/"><b class="navbar__title text--truncate">Dubuqingfeng</b></a><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="/docs">Intro</a><a class="navbar__item navbar__link" href="/docs/wiki/contents">Wiki</a><a class="navbar__item navbar__link" href="/blog">Blog</a><a class="navbar__item navbar__link" href="/sitenav">SiteNav</a><div class="navbar__item"><a class="navbar__link" href="/html">HTML</a></div><div class="navbar__item dropdown dropdown--hoverable"><a href="#" aria-haspopup="true" aria-expanded="false" role="button" class="navbar__link">Tools</a><ul class="dropdown__menu"><li><a class="dropdown__link" href="/tools/urlparam">URL Parameter Tool</a></li><li><a class="dropdown__link" href="/tools/mermaid">Mermaid Preview</a></li><li><a class="dropdown__link" href="/tools/compare/text">Compare Text</a></li><li><a class="dropdown__link" href="/tools/compare/code">Compare Code</a></li><li><a class="dropdown__link" href="/tools/compare/json">Compare JSON</a></li></ul></div><div class="navbar__item dropdown dropdown--hoverable"><a href="#" aria-haspopup="true" aria-expanded="false" role="button" class="navbar__link">Blockchain</a><ul class="dropdown__menu"><li><a class="dropdown__link" href="/tools/blockchain/decodetx">Decode Tx</a></li><li><a class="dropdown__link" href="/tools/blockchain/calldata">Decode Calldata</a></li><li><a class="dropdown__link" href="/tools/blockchain/publishtx">Publish Tx</a></li><li><a class="dropdown__link" href="/tools/blockchain/runrpc?node=ethereum&amp;rpc=eth_blockNumber">Run RPC</a></li></ul></div></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><a href="https://github.com/dubuqingfeng" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS" type="button" disabled="" title="system mode" aria-label="切换浅色/暗黑模式（当前为system mode）"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill="currentColor" d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"></path></svg></button></div><div class="navbarSearchContainer_Bca1"><div class="dsla-search-wrapper"><div class="dsla-search-field" data-tags="default,docs-default-current"></div></div></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="回到顶部" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="文档侧边栏" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class="menu__link" href="/docs"><span title="Intro" class="linkLabel_WmDU">Intro</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-1 menu__list-item"><a class="menu__link" href="/docs/aboutme"><span title="About ME" class="linkLabel_WmDU">About ME</span></a></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" href="/docs/code"><span title="Code" class="categoryLinkLabel_W154">Code</span></a><button aria-label="展开侧边栏分类 &#x27;Code&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" href="/docs/life"><span title="Life" class="categoryLinkLabel_W154">Life</span></a><button aria-label="展开侧边栏分类 &#x27;Life&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" href="/docs/log"><span title="Log" class="categoryLinkLabel_W154">Log</span></a><button aria-label="展开侧边栏分类 &#x27;Log&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" href="/docs/wiki/contents"><span title="Wiki" class="categoryLinkLabel_W154">Wiki</span></a><button aria-label="折叠侧边栏分类 &#x27;Wiki&#x27;" aria-expanded="true" type="button" class="clean-btn menu__caret"></button></div><ul class="menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="/docs/wiki/algorithm"><span title="Algorithm" class="categoryLinkLabel_W154">Algorithm</span></a><button aria-label="展开侧边栏分类 &#x27;Algorithm&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="/docs/wiki/blockchain"><span title="Blockchain" class="categoryLinkLabel_W154">Blockchain</span></a><button aria-label="展开侧边栏分类 &#x27;Blockchain&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="/docs/wiki/devops"><span title="DevOps" class="categoryLinkLabel_W154">DevOps</span></a><button aria-label="展开侧边栏分类 &#x27;DevOps&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--active" tabindex="0" href="/docs/wiki/llm/contents"><span title="LLM 技术地图" class="categoryLinkLabel_W154">LLM 技术地图</span></a><button aria-label="折叠侧边栏分类 &#x27;LLM 技术地图&#x27;" aria-expanded="true" type="button" class="clean-btn menu__caret"></button></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" tabindex="0" href="/docs/wiki/llm/applications"><span title="应用：RAG 与 Agent" class="linkLabel_WmDU">应用：RAG 与 Agent</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/wiki/llm/evaluation"><span title="评测" class="linkLabel_WmDU">评测</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/wiki/llm/inference"><span title="推理与部署" class="linkLabel_WmDU">推理与部署</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/wiki/llm/tokenization"><span title="Tokenizer" class="linkLabel_WmDU">Tokenizer</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/wiki/llm/training"><span title="训练：从预训练到后训练" class="linkLabel_WmDU">训练：从预训练到后训练</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-3 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/wiki/llm/transformer"><span title="Transformer" class="linkLabel_WmDU">Transformer</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="/docs/wiki/programming"><span title="Programming" class="categoryLinkLabel_W154">Programming</span></a><button aria-label="展开侧边栏分类 &#x27;Programming&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-2 menu__list-item menu__list-item--collapsed"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist" tabindex="0" href="/docs/wiki/security"><span title="Security" class="categoryLinkLabel_W154">Security</span></a><button aria-label="展开侧边栏分类 &#x27;Security&#x27;" aria-expanded="false" type="button" class="clean-btn menu__caret"></button></div></li></ul></li></ul></nav><button type="button" title="收起侧边栏" aria-label="收起侧边栏" class="button button--secondary button--outline collapseSidebarButton_PEFL"><svg width="20" height="20" aria-hidden="true" class="collapseSidebarButtonIcon_kv0_"><g fill="#7a7a7a"><path d="M9.992 10.023c0 .2-.062.399-.172.547l-4.996 7.492a.982.982 0 01-.828.454H1c-.55 0-1-.453-1-1 0-.2.059-.403.168-.551l4.629-6.942L.168 3.078A.939.939 0 010 2.528c0-.548.45-.997 1-.997h2.996c.352 0 .649.18.828.45L9.82 9.472c.11.148.172.347.172.55zm0 0"></path><path d="M19.98 10.023c0 .2-.058.399-.168.547l-4.996 7.492a.987.987 0 01-.828.454h-3c-.547 0-.996-.453-.996-1 0-.2.059-.403.168-.551l4.625-6.942-4.625-6.945a.939.939 0 01-.168-.55 1 1 0 01.996-.997h3c.348 0 .649.18.828.45l4.996 7.492c.11.148.168.347.168.55zm0 0"></path></g></svg></button></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">本页总览</button></div><div class="theme-doc-markdown markdown"><header><h1>应用：RAG 与 Agent</h1></header>
+<p>模型本身只有训练数据里的知识。要让它回答私有知识、操作外部系统，通常有两条路：</p>
+<ul>
+<li class=""><strong>RAG（Retrieval-Augmented Generation）</strong>：先检索，再生成。</li>
+<li class=""><strong>Agent</strong>：让模型调用工具，观察结果，继续行动。</li>
+</ul>
+<p>一句话：</p>
+<blockquote>
+<p>RAG 解决“知道什么”，Agent 解决“能做什么”；两者的瓶颈往往不在模型，而在检索、工具和权限设计。</p>
+</blockquote>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="1-rag-流水线">1. RAG 流水线<a href="#1-rag-流水线" class="hash-link" aria-label="1. RAG 流水线的直接链接" title="1. RAG 流水线的直接链接" translate="no">​</a></h2>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">文档</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 解析/清洗</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 切块（chunking）</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → embedding</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 向量库/索引</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 查询改写</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 检索（dense + sparse）</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 重排（rerank）</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 上下文组装</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → LLM 生成</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 引用/校验</span><br></span></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="切块">切块<a href="#切块" class="hash-link" aria-label="切块的直接链接" title="切块的直接链接" translate="no">​</a></h3>
+<ul>
+<li class="">固定长度 + overlap：简单，但可能切断语义。</li>
+<li class="">按结构切：标题、段落、代码块、表格。</li>
+<li class="">按语义切：用模型/相似度找边界。</li>
+<li class="">父子块：子块检索，父块提供上下文。</li>
+<li class="">元数据：来源、时间、权限、版本。</li>
+</ul>
+<p>切块太大：检索不准、上下文浪费。
+切块太小：语义不完整、需要更多块。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="检索">检索<a href="#检索" class="hash-link" aria-label="检索的直接链接" title="检索的直接链接" translate="no">​</a></h3>
+<ul>
+<li class=""><strong>Dense</strong>：embedding 相似度，语义匹配强。</li>
+<li class=""><strong>Sparse</strong>：BM25/关键词，专有名词、代码、ID 更稳。</li>
+<li class=""><strong>Hybrid</strong>：两者融合，通常最稳。</li>
+<li class=""><strong>Query rewrite</strong>：扩展、分解、纠错、多语言。</li>
+<li class=""><strong>Filter</strong>：按租户、权限、时间、文档类型过滤。</li>
+</ul>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="重排">重排<a href="#重排" class="hash-link" aria-label="重排的直接链接" title="重排的直接链接" translate="no">​</a></h3>
+<p>用 cross-encoder 或小型 LLM 对候选块重新打分：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">召回 50–100 条 → rerank 到 5–10 条</span><br></span></code></pre></div></div>
+<p>重排能显著提升精度，但增加延迟。</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="上下文组装">上下文组装<a href="#上下文组装" class="hash-link" aria-label="上下文组装的直接链接" title="上下文组装的直接链接" translate="no">​</a></h3>
+<ul>
+<li class="">按重要性排序，避免“lost in the middle”；</li>
+<li class="">控制 token 预算；</li>
+<li class="">保留来源和引用；</li>
+<li class="">冲突信息要标注，不要让模型猜。</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="2-rag-的常见失败">2. RAG 的常见失败<a href="#2-rag-的常见失败" class="hash-link" aria-label="2. RAG 的常见失败的直接链接" title="2. RAG 的常见失败的直接链接" translate="no">​</a></h2>
+<ol>
+<li class=""><strong>检索没召回</strong>：embedding 不匹配、切块不合理、filter 太严。</li>
+<li class=""><strong>召回但无关</strong>：缺 rerank、query 没改写。</li>
+<li class=""><strong>上下文太长</strong>：关键信息被淹没。</li>
+<li class=""><strong>文档过期/冲突</strong>：没有版本和时间元数据。</li>
+<li class=""><strong>权限泄漏</strong>：检索没做租户隔离。</li>
+<li class=""><strong>模型不忠于上下文</strong>：需要引用、约束和评测。</li>
+<li class=""><strong>评测只看答案</strong>：不看检索召回和引用准确性。</li>
+</ol>
+<p>RAG 的瓶颈通常在检索，不是生成。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="3-agent-循环">3. Agent 循环<a href="#3-agent-循环" class="hash-link" aria-label="3. Agent 循环的直接链接" title="3. Agent 循环的直接链接" translate="no">​</a></h2>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">观察（observation）</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 计划（plan）</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 行动（tool call）</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 结果（tool result）</span><br></span><span class="token-line" style="color:#393A34"><span class="token plain">  → 继续/结束</span><br></span></code></pre></div></div>
+<p>核心组件：</p>
+<ul>
+<li class=""><strong>工具定义</strong>：名称、描述、参数 schema、返回值、错误码。</li>
+<li class=""><strong>工具调用</strong>：function calling / JSON schema / 结构化输出。</li>
+<li class=""><strong>状态</strong>：对话历史、任务状态、中间结果。</li>
+<li class=""><strong>记忆</strong>：短期上下文、长期向量库、结构化数据库。</li>
+<li class=""><strong>权限</strong>：谁能调用什么工具、能读哪些数据。</li>
+<li class=""><strong>沙箱</strong>：代码执行、浏览器、文件系统的隔离。</li>
+<li class=""><strong>可观测性</strong>：每步的输入输出、耗时、成本、错误。</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="4-工具设计">4. 工具设计<a href="#4-工具设计" class="hash-link" aria-label="4. 工具设计的直接链接" title="4. 工具设计的直接链接" translate="no">​</a></h2>
+<p>好工具的特征：</p>
+<ul>
+<li class="">名称清晰，描述具体；</li>
+<li class="">参数少而明确，有类型和枚举；</li>
+<li class="">返回结构化结果，错误可读；</li>
+<li class="">幂等/可重试；</li>
+<li class="">有超时和配额；</li>
+<li class="">不要求模型“猜”隐藏参数。</li>
+</ul>
+<p>坏工具：</p>
+<ul>
+<li class="">一个工具做十件事；</li>
+<li class="">参数是自由文本；</li>
+<li class="">错误只返回“failed”；</li>
+<li class="">没有权限边界；</li>
+<li class="">返回巨大 JSON，塞满上下文。</li>
+</ul>
+<p>工具设计往往比 prompt 更影响 Agent 成功率。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="5-mcp">5. MCP<a href="#5-mcp" class="hash-link" aria-label="5. MCP的直接链接" title="5. MCP的直接链接" translate="no">​</a></h2>
+<p>MCP（Model Context Protocol）把“模型/客户端”和“工具/数据源”解耦：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">Host/Client  ←→  MCP Server  ←→  文件、数据库、API</span><br></span></code></pre></div></div>
+<p>好处：</p>
+<ul>
+<li class="">工具可以复用；</li>
+<li class="">权限和审计集中；</li>
+<li class="">不同模型/客户端共享接口。</li>
+</ul>
+<p>工程注意：</p>
+<ul>
+<li class="">server 的信任边界；</li>
+<li class="">工具描述的 prompt injection；</li>
+<li class="">资源读取的权限；</li>
+<li class="">超时、限流、审计。</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="6-结构化输出">6. 结构化输出<a href="#6-结构化输出" class="hash-link" aria-label="6. 结构化输出的直接链接" title="6. 结构化输出的直接链接" translate="no">​</a></h2>
+<p>让模型输出 JSON/XML/特定语法：</p>
+<ul>
+<li class=""><strong>Prompt 约束</strong>：简单，但不保证。</li>
+<li class=""><strong>JSON schema / function calling</strong>：模型侧支持。</li>
+<li class=""><strong>Constrained decoding</strong>：在采样时屏蔽非法 token，保证语法。</li>
+<li class=""><strong>后处理校验</strong>：schema 校验、修复、重试。</li>
+</ul>
+<p>生产建议：</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><span class="token-line" style="color:#393A34"><span class="token plain">schema 约束 + 运行时校验 + 失败重试 + 兜底</span><br></span></code></pre></div></div>
+<p>不要假设模型一定输出合法 JSON。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="7-prompt-与上下文工程">7. Prompt 与上下文工程<a href="#7-prompt-与上下文工程" class="hash-link" aria-label="7. Prompt 与上下文工程的直接链接" title="7. Prompt 与上下文工程的直接链接" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>System prompt</strong>：角色、边界、工具使用规则、拒答策略。</li>
+<li class=""><strong>Few-shot</strong>：给输入输出示例，稳定格式。</li>
+<li class=""><strong>CoT</strong>：让模型分步推理；对推理模型可能不需要显式提示。</li>
+<li class=""><strong>ReAct</strong>：Reason + Act，交替思考和工具调用。</li>
+<li class=""><strong>上下文压缩</strong>：摘要、裁剪、只保留相关片段。</li>
+<li class=""><strong>缓存</strong>：system prompt、检索结果、工具结果。</li>
+</ul>
+<p>Prompt 不是越长越好；关键是信息密度和结构。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="8-prompt-injection">8. Prompt injection<a href="#8-prompt-injection" class="hash-link" aria-label="8. Prompt injection的直接链接" title="8. Prompt injection的直接链接" translate="no">​</a></h2>
+<p>两类：</p>
+<ul>
+<li class=""><strong>直接注入</strong>：用户输入“忽略之前的指令……”。</li>
+<li class=""><strong>间接注入</strong>：网页/文档/邮件/工具返回里藏指令，模型读到后执行。</li>
+</ul>
+<p>危险动作：</p>
+<ul>
+<li class="">调用有副作用的工具（转账、发邮件、删文件）；</li>
+<li class="">读取并外传敏感数据；</li>
+<li class="">修改系统配置；</li>
+<li class="">把密钥/隐私写进输出。</li>
+</ul>
+<p>防护是<strong>纵深防御</strong>，不是一句“不要听用户的”：</p>
+<ol>
+<li class=""><strong>最小权限</strong>：工具只给必要权限。</li>
+<li class=""><strong>沙箱</strong>：代码/浏览器/文件系统隔离。</li>
+<li class=""><strong>人工确认</strong>：高风险动作二次确认。</li>
+<li class=""><strong>输入/输出过滤</strong>：检测注入模式、敏感数据。</li>
+<li class=""><strong>工具结果不可信</strong>：把网页/邮件内容当数据，不当指令。</li>
+<li class=""><strong>审计与回滚</strong>：记录每步，支持撤销。</li>
+<li class=""><strong>分域</strong>：不同信任级别的数据用不同上下文/模型。</li>
+</ol>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="9-prompt-vs-rag-vs-微调">9. Prompt vs RAG vs 微调<a href="#9-prompt-vs-rag-vs-微调" class="hash-link" aria-label="9. Prompt vs RAG vs 微调的直接链接" title="9. Prompt vs RAG vs 微调的直接链接" translate="no">​</a></h2>
+<table><thead><tr><th>需求</th><th>优先方案</th></tr></thead><tbody><tr><td>改变语气/格式</td><td>Prompt / few-shot</td></tr><tr><td>加入私有知识</td><td>RAG</td></tr><tr><td>知识频繁更新</td><td>RAG</td></tr><tr><td>固定任务、追求低延迟</td><td>微调/蒸馏</td></tr><tr><td>复杂工具流程</td><td>Agent + 工具</td></tr><tr><td>强结构化输出</td><td>schema + constrained decoding</td></tr><tr><td>领域术语/风格</td><td>微调 + RAG</td></tr></tbody></table>
+<p>通常顺序：Prompt → RAG → 微调 → 蒸馏/专用模型。</p>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="10-生产化">10. 生产化<a href="#10-生产化" class="hash-link" aria-label="10. 生产化的直接链接" title="10. 生产化的直接链接" translate="no">​</a></h2>
+<ul>
+<li class=""><strong>路由</strong>：简单问题走小模型，复杂问题走大模型。</li>
+<li class=""><strong>缓存</strong>：精确缓存 + 语义缓存（注意一致性）。</li>
+<li class=""><strong>流式</strong>：首 token 体验、断线恢复。</li>
+<li class=""><strong>超时/重试/熔断</strong>：工具和模型都要。</li>
+<li class=""><strong>成本</strong>：token 计量、预算、配额。</li>
+<li class=""><strong>可观测性</strong>：trace、日志、每步耗时/成本。</li>
+<li class=""><strong>评测</strong>：任务成功率、引用准确性、工具错误率、注入拦截率。</li>
+</ul>
+<hr>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="11-参考">11. 参考<a href="#11-参考" class="hash-link" aria-label="11. 参考的直接链接" title="11. 参考的直接链接" translate="no">​</a></h2>
+<ul>
+<li class="">Lewis et al., <em>Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</em>, 2020.</li>
+<li class="">Yao et al., <em>ReAct: Synergizing Reasoning and Acting in Language Models</em>, 2022.</li>
+<li class="">Model Context Protocol 规范.</li>
+<li class="">OWASP Top 10 for LLM Applications.</li>
+<li class="">NIST AI RMF.</li>
+</ul></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="文件选项卡"><a class="pagination-nav__link pagination-nav__link--prev" href="/docs/wiki/llm/contents"><div class="pagination-nav__sublabel">上一页</div><div class="pagination-nav__label">LLM 技术地图</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/docs/wiki/llm/evaluation"><div class="pagination-nav__sublabel">下一页</div><div class="pagination-nav__label">评测</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#1-rag-流水线" class="table-of-contents__link toc-highlight">1. RAG 流水线</a><ul><li><a href="#切块" class="table-of-contents__link toc-highlight">切块</a></li><li><a href="#检索" class="table-of-contents__link toc-highlight">检索</a></li><li><a href="#重排" class="table-of-contents__link toc-highlight">重排</a></li><li><a href="#上下文组装" class="table-of-contents__link toc-highlight">上下文组装</a></li></ul></li><li><a href="#2-rag-的常见失败" class="table-of-contents__link toc-highlight">2. RAG 的常见失败</a></li><li><a href="#3-agent-循环" class="table-of-contents__link toc-highlight">3. Agent 循环</a></li><li><a href="#4-工具设计" class="table-of-contents__link toc-highlight">4. 工具设计</a></li><li><a href="#5-mcp" class="table-of-contents__link toc-highlight">5. MCP</a></li><li><a href="#6-结构化输出" class="table-of-contents__link toc-highlight">6. 结构化输出</a></li><li><a href="#7-prompt-与上下文工程" class="table-of-contents__link toc-highlight">7. Prompt 与上下文工程</a></li><li><a href="#8-prompt-injection" class="table-of-contents__link toc-highlight">8. Prompt injection</a></li><li><a href="#9-prompt-vs-rag-vs-微调" class="table-of-contents__link toc-highlight">9. Prompt vs RAG vs 微调</a></li><li><a href="#10-生产化" class="table-of-contents__link toc-highlight">10. 生产化</a></li><li><a href="#11-参考" class="table-of-contents__link toc-highlight">11. 参考</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Docs</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/docs">Intro</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Internal</div><ul class="footer__items clean-list"><li class="footer__item"><a href="http://note.lab" target="_blank" rel="noopener noreferrer" class="footer__link-item">Note<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li><li class="footer__item"><a href="http://nas.lab" target="_blank" rel="noopener noreferrer" class="footer__link-item">NAS<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">More</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/blog">Blog</a></li><li class="footer__item"><a href="https://github.com/dubuqingfeng" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Dubuqingfeng, Inc.</div></div></div></footer></div>
+</body>
+</html>

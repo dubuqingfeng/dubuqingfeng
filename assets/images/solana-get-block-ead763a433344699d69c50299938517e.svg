@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">Solana getBlock 接口的源码路径（Agave v4.5.1）</title>
+  <desc id="desc">getBlock 先检查交易历史开关和参数，再按 commitment 与最高 root 分 finalized / confirmed 两条路径。finalized 路径要求 slot 在 highest_super_majority_root 之内、交易状态写到 complete-and-rooted 水位，调用 get_rooted_block 并可回退 BigTable；confirmed 路径要求 slot 在 confirmed bank 的 status_cache_ancestors 中，non-Alpenglow 使用 complete 水位，Alpenglow 使用 rooted 水位，调用 get_complete_block。两者共用 Blockstore 的 SlotMeta/组件/父块/奖励/交易状态构建，最后由 encode_with_options 按 transactionDetails、encoding、rewards、maxSupportedTransactionVersion 编码。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#475569"/></marker>
+    <style>
+      text { font-family: system-ui, 'PingFang SC', sans-serif; fill: #172033; font-size: 15px; }
+      .heading { font-size: 20px; font-weight: 700; }
+      .sub { font-size: 14px; fill: #475569; }
+      .small { font-size: 12.5px; fill: #475569; }
+      .tiny { font-size: 11.5px; fill: #475569; }
+      .box { fill: #fff; stroke: #64748b; stroke-width: 1.4; rx: 8; }
+      .edge { fill: none; stroke: #475569; stroke-width: 1.8; marker-end: url(#arrow); }
+      .dash { stroke-dasharray: 6 4; }
+    </style>
+  </defs>
+  <rect width="1200" height="900" fill="#f8fafc"/>
+  <text x="30" y="36" class="heading">getBlock：从 JSON-RPC 到 Blockstore 的源码路径</text>
+  <text x="30" y="60" class="sub">基线 Agave v4.5.1（71c3b6a）。块可用性由 commitment、super-majority root、confirmed bank 和交易状态写入水位共同决定。</text>
+
+  <!-- 1: entry and config -->
+  <rect x="20" y="78" width="1160" height="128" rx="12" fill="#e0f2fe"/>
+  <text x="38" y="104" class="heading">入口与校验</text>
+  <rect class="box" x="40" y="116" width="250" height="76"/>
+  <text x="54" y="142">getBlock(slot, config?)</text>
+  <text x="54" y="164" class="tiny">RpcBlockConfig / 旧式 encoding 字符串</text>
+  <text x="54" y="181" class="tiny">默认：finalized · json · full · rewards=true</text>
+  <rect class="box" x="320" y="116" width="260" height="76"/>
+  <text x="334" y="142" class="tiny" style="font-weight:600">check_if_transaction_history_enabled</text>
+  <text x="334" y="164" class="small">enable_rpc_transaction_history=false</text>
+  <text x="334" y="181" class="small">→ -32011 TransactionHistoryNotAvailable</text>
+  <rect class="box" x="610" y="116" width="270" height="76"/>
+  <text x="624" y="142">参数校验</text>
+  <text x="624" y="164" class="small">commitment &lt; confirmed → -32602</text>
+  <text x="624" y="181" class="tiny">base58 + maxSupportedVersion ≥ 1 → -32602</text>
+  <rect class="box" x="910" y="116" width="250" height="76"/>
+  <text x="924" y="142">交易状态水位</text>
+  <text x="924" y="164" class="small">slot &gt; max_complete* → -32014</text>
+  <text x="924" y="181" class="small">BlockStatusNotAvailableYet</text>
+  <path class="edge" d="M290 154H320"/>
+  <path class="edge" d="M580 154H610"/>
+  <path class="edge" d="M880 154H910"/>
+
+  <!-- 2: branches -->
+  <rect x="20" y="222" width="560" height="332" rx="12" fill="#dcfce7"/>
+  <text x="38" y="250" class="heading">Finalized 路径：slot ≤ highest_super_majority_root</text>
+  <rect class="box" x="40" y="266" width="245" height="70"/>
+  <text x="54" y="292">条件</text>
+  <text x="54" y="312" class="tiny">slot ≤ cache.highest_super_majority_root()</text>
+  <text x="54" y="328" class="tiny">否则（commitment=finalized）→ -32004</text>
+  <rect class="box" x="315" y="266" width="245" height="70"/>
+  <text x="329" y="292">水位门控</text>
+  <text x="329" y="312" class="tiny">max_complete_and_rooted_</text>
+  <text x="329" y="328" class="tiny">transaction_status_slot</text>
+  <rect class="box" x="40" y="366" width="245" height="76"/>
+  <text x="54" y="392">blockstore.get_rooted_block</text>
+  <text x="54" y="412" class="tiny">(slot, require_previous_blockhash=true)</text>
+  <text x="54" y="428" class="tiny">额外要求 is_root + 清理锁</text>
+  <rect class="box" x="315" y="366" width="245" height="76"/>
+  <text x="329" y="392">check_blockstore_root</text>
+  <text x="329" y="412" class="tiny">slot ≥ max_root → -32004</text>
+  <text x="329" y="428" class="tiny">is_skipped → -32007；其余可吞错</text>
+  <rect class="box" x="40" y="466" width="520" height="72"/>
+  <text x="54" y="491">BigTable fallback → check_slot_cleaned_up → encode</text>
+  <text x="54" y="511" class="tiny">本地出错且配置 BigTable 时查 get_confirmed_block；缺失 → -32009</text>
+  <text x="54" y="528" class="tiny">cleaned_up / slot &lt; first_available → -32001；slot 0 特判 blockTime/blockHeight</text>
+  <path class="edge" d="M285 301H315"/>
+  <path class="edge" d="M437 336V366"/>
+  <path class="edge" d="M285 404H315"/>
+  <path class="edge" d="M437 442V466"/>
+  <path class="edge" d="M162 442V466"/>
+
+  <rect x="600" y="222" width="580" height="332" rx="12" fill="#fef3c7"/>
+  <text x="618" y="250" class="heading">Confirmed 路径：commitment=confirmed 且 slot &gt; root</text>
+  <rect class="box" x="620" y="266" width="260" height="70"/>
+  <text x="634" y="292">confirmed bank 包含 slot？</text>
+  <text x="634" y="312" class="tiny">status_cache_ancestors().contains(slot)</text>
+  <text x="634" y="328" class="tiny">否 → -32004 BlockNotAvailable</text>
+  <rect class="box" x="900" y="266" width="260" height="70"/>
+  <text x="914" y="292">水位门控</text>
+  <text x="914" y="312" class="tiny">Alpenglow 开：rooted 水位</text>
+  <text x="914" y="328" class="tiny">否则：complete 水位</text>
+  <rect class="box" x="620" y="366" width="260" height="76"/>
+  <text x="634" y="392">blockstore.get_complete_block</text>
+  <text x="634" y="412" class="tiny">(slot, true)</text>
+  <text x="634" y="428" class="tiny">不要求 is_root，不做 cleaned_up 检查</text>
+  <rect class="box" x="900" y="366" width="260" height="76"/>
+  <text x="914" y="392">blockTime / blockHeight 回填</text>
+  <text x="914" y="412" class="tiny">缺失时从 bank_forks.get(slot)</text>
+  <text x="914" y="428" class="tiny">的 bank clock / block_height 取值</text>
+  <rect class="box" x="620" y="466" width="540" height="72"/>
+  <text x="634" y="491">result.ok() → ConfirmedBlock::from → encode</text>
+  <text x="634" y="511" class="tiny">内部 Blockstore 错误会变成 null（Ok(None)），不经过 check_* 映射</text>
+  <text x="634" y="528" class="tiny">该路径只在 slot 已高于 highest_super_majority_root 时进入</text>
+  <path class="edge" d="M880 301H900"/>
+  <path class="edge" d="M1030 336V366"/>
+  <path class="edge" d="M880 404H900"/>
+  <path class="edge" d="M750 442V466"/>
+  <path class="edge" d="M1030 442V466"/>
+
+  <!-- 3: blockstore internals -->
+  <rect x="20" y="572" width="1160" height="224" rx="12" fill="#f1f5f9"/>
+  <text x="38" y="600" class="heading">Blockstore 内部：get_rooted_block / get_complete_block 共用构建路径</text>
+  <rect class="box" x="40" y="616" width="175" height="82"/>
+  <text x="52" y="641" class="small" style="font-weight:600">SlotMeta 存在 + full</text>
+  <text x="52" y="662" class="tiny">否则 SlotUnavailable</text>
+  <text x="52" y="679" class="tiny">meta_cf.get(slot)</text>
+  <rect class="box" x="230" y="616" width="175" height="82"/>
+  <text x="242" y="641" class="small" style="font-weight:600">取 BlockComponent</text>
+  <text x="242" y="662" class="tiny">start = replay_fec_set_index</text>
+  <text x="242" y="679" class="tiny">allow_dead_slots=false</text>
+  <rect class="box" x="420" y="616" width="175" height="82"/>
+  <text x="432" y="641" class="small" style="font-weight:600">blockhash</text>
+  <text x="432" y="662" class="tiny">最后一个 EntryBatch</text>
+  <text x="432" y="679" class="tiny">最后一条 entry.hash</text>
+  <rect class="box" x="610" y="616" width="175" height="82"/>
+  <text x="622" y="641" class="small" style="font-weight:600">previousBlockhash</text>
+  <text x="622" y="662" class="tiny">parent 的最后 entry.hash</text>
+  <text x="622" y="679" class="tiny">parent 必须 full</text>
+  <rect class="box" x="800" y="616" width="175" height="82"/>
+  <text x="812" y="641" class="tiny" style="font-weight:600">rewards / time / height</text>
+  <text x="812" y="662" class="tiny">rewards_cf（可空）</text>
+  <text x="812" y="679" class="tiny">blocktime_cf</text>
+  <text x="812" y="694" class="tiny">block_height_cf</text>
+  <rect class="box" x="990" y="616" width="170" height="82"/>
+  <text x="1002" y="641" class="small" style="font-weight:600">交易状态</text>
+  <text x="1002" y="662" class="tiny">(signature, slot) →</text>
+  <text x="1002" y="679" class="tiny">transaction_status_cf</text>
+  <path class="edge" d="M215 657H230"/>
+  <path class="edge" d="M405 657H420"/>
+  <path class="edge" d="M595 657H610"/>
+  <path class="edge" d="M785 657H800"/>
+  <path class="edge" d="M975 657H990"/>
+  <text x="40" y="736" class="tiny">父块不可用 → ParentEntriesUnavailable（要求 previous blockhash 时）；任一交易缺状态 → MissingTransactionMetadata；组件为空 → SlotUnavailable。</text>
+  <text x="40" y="760" class="tiny">get_rooted_block 额外要求 is_root，并先查 lowest_cleanup_slot；get_complete_block 不要求 root。BlockMarker（header / UpdateParent / footer / genesis cert）不进入 getBlock 的交易列表，也不参与 blockhash。</text>
+  <text x="40" y="780" class="tiny">BlockComponent 同时包含 EntryBatch 与 BlockMarker；get_complete_block 用 SlotMeta.replay_fec_set_index 跳过 UpdateParent 之前的乐观前缀。</text>
+
+  <!-- 4: output -->
+  <rect x="20" y="810" width="1160" height="72" rx="12" fill="#ecfccb"/>
+  <text x="38" y="836" class="heading">输出 UiConfirmedBlock</text>
+  <text x="38" y="858" class="small">previousBlockhash / blockhash / parentSlot / transactions 或 signatures / rewards / numRewardPartitions / blockTime / blockHeight</text>
+  <text x="38" y="875" class="small">transactionDetails: full · signatures · none · accounts；encoding: json · jsonParsed · base64 · base58 · binary；maxSupportedTransactionVersion 控制版本化交易</text>
+  <text x="30" y="896" class="small">注：transactionDetails=none/signatures 只减少返回内容，Blockstore 仍构建完整块并读取交易状态。</text>
+</svg>
