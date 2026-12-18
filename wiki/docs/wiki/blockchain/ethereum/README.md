@@ -14,6 +14,10 @@ slug: /wiki/blockchain/ethereum
 - [ABI 编码](./abi/abi.md)
 - [ABI 进阶：动态类型与布局](./abi/advanced.md)
 
+## 升级
+
+- [Glamsterdam 升级：ePBS、BAL 与 Gas 重定价源码分析（Reth v2.12.1 + evm2 v1.0.0）](./glamsterdam.md)
+
 ## 交易与费用
 
 - [交易类型与封装（EIP-2718/2930/1559）](./transaction/types.md)
