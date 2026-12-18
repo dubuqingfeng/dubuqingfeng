@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="820" viewBox="0 0 1200 820" role="img" aria-labelledby="title desc">
+  <title id="title">Glamsterdam 升级的源码结构：ePBS、BAL 与 Gas 重定价</title>
+  <desc id="desc">Glamsterdam = Gloas 共识层 + Amsterdam 执行层。共识层 EIP-7732 将 BeaconBlockBody 中的 execution_payload 替换为 SignedExecutionPayloadBid，并增加 PayloadAttestations 与 builder 支付；执行层 EIP-7928 增加 block_access_list_hash，EVM 构建 Block Access List，Reth v2.12.1 提供 BAL 并行执行、eth/71 交换、snap 下载与 eth_blockAccessList RPC；EIP-8037/8038/2780/7778 等重定价 gas，加入 state gas reservoir 与 Dual block gas。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#475569"/></marker>
+    <style>
+      text { font-family: system-ui, 'PingFang SC', sans-serif; fill: #172033; font-size: 14px; }
+      .heading { font-size: 19px; font-weight: 700; }
+      .sub { font-size: 13px; fill: #475569; }
+      .small { font-size: 12px; fill: #475569; }
+      .tiny { font-size: 11px; fill: #475569; }
+      .box { fill: #fff; stroke: #64748b; stroke-width: 1.3; rx: 8; }
+      .edge { fill: none; stroke: #475569; stroke-width: 1.6; marker-end: url(#arrow); }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; fill: #172033; }
+    </style>
+  </defs>
+  <rect width="1200" height="820" fill="#f8fafc"/>
+  <text x="30" y="36" class="heading">Glamsterdam：ePBS（CL）+ BAL / Gas 重定价（EL）</text>
+  <text x="30" y="60" class="sub">源码基线：Reth v2.12.1（749867f）、evm2 v1.0.0（6ebb434）、consensus-specs v1.7.0-beta.6（dbc6c68）。</text>
+
+  <!-- CL -->
+  <rect x="20" y="78" width="370" height="470" rx="12" fill="#e0f2fe"/>
+  <text x="38" y="106" class="heading">共识层：Gloas / EIP-7732 ePBS</text>
+  <rect class="box" x="40" y="124" width="330" height="92"/>
+  <text x="54" y="148">BeaconBlockBody（ProgressiveContainer）</text>
+  <text x="54" y="168" class="small">移除 execution_payload / blob_kzg_commitments /</text>
+  <text x="54" y="184" class="small">execution_requests</text>
+  <text x="54" y="202" class="small">新增 signed_execution_payload_bid / payload_attestations</text>
+  <rect class="box" x="40" y="232" width="330" height="86"/>
+  <text x="54" y="256">ExecutionPayloadBid</text>
+  <text x="54" y="276" class="small">parent_block_hash/root、block_hash、builder_index</text>
+  <text x="54" y="292" class="small">slot、value、execution_payment、blob_kzg_commitments</text>
+  <text x="54" y="308" class="small">execution_requests_root；SignedExecutionPayloadBid</text>
+  <rect class="box" x="40" y="334" width="330" height="92"/>
+  <text x="54" y="358">ExecutionPayloadEnvelope</text>
+  <text x="54" y="378" class="small">payload、execution_requests、builder_index</text>
+  <text x="54" y="394" class="small">beacon_block_root、parent_beacon_block_root</text>
+  <text x="54" y="412" class="small">builder 稍后揭示；SignedExecutionPayloadEnvelope</text>
+  <rect class="box" x="40" y="442" width="330" height="84"/>
+  <text x="54" y="466">PTC 与 builder 支付</text>
+  <text x="54" y="486" class="small">PayloadAttestationData: payload_present / blob_data_available</text>
+  <text x="54" y="502" class="small">Builder registry / pending_payments / pending_withdrawals</text>
+  <text x="54" y="518" class="small">process_execution_payload_bid / process_payload_attestation</text>
+  <path class="edge" d="M205 216V232"/>
+  <path class="edge" d="M205 318V334"/>
+  <path class="edge" d="M205 426V442"/>
+
+  <!-- EL header + BAL -->
+  <rect x="410" y="78" width="390" height="470" rx="12" fill="#dcfce7"/>
+  <text x="428" y="106" class="heading">执行层：EIP-7928 BAL + 头部字段</text>
+  <rect class="box" x="430" y="124" width="350" height="86"/>
+  <text x="444" y="148">Header（Amsterdam）</text>
+  <text x="444" y="168" class="small">blockAccessListHash：BAL 的 RLP Keccak-256</text>
+  <text x="444" y="184" class="small">slotNumber：由 payload/v4 写入，SLOTNUM 读取</text>
+  <text x="444" y="200" class="small">Reth payload validator 要求二者出现/不出现</text>
+  <rect class="box" x="430" y="226" width="350" height="98"/>
+  <text x="444" y="250">evm2：Block Access List 构建</text>
+  <text x="444" y="270" class="small">Bal → AccountBal（storage_reads / storage_changes）</text>
+  <text x="444" y="286" class="small">balance / nonce / code changes；按 BlockAccessIndex 排序</text>
+  <text x="444" y="302" class="small">PRE_EXECUTION 与每笔 tx 的索引；block hash 计算</text>
+  <rect class="box" x="430" y="340" width="350" height="98"/>
+  <text x="444" y="364">Reth：BAL 路径</text>
+  <text x="444" y="384" class="small">BlockExecutor::BlockAccessList = evm2::evm::Bal</text>
+  <text x="444" y="400" class="small">worker 用收到的 BAL 推测执行；canonical 按序提交</text>
+  <text x="444" y="416" class="small">重建 BAL、比较/记录 divergence；校验 hash</text>
+  <text x="444" y="432" class="small">eth/71（EIP-8159）、snap BAL 下载、Reth BAL store</text>
+  <rect class="box" x="430" y="454" width="350" height="70"/>
+  <text x="444" y="478">RPC：eth_blockAccessList</text>
+  <text x="444" y="498" class="small">先查缓存；未缓存则从父状态重放并构建 BAL</text>
+  <text x="444" y="514" class="small">raw 版本返回原始 RLP；缓存受 cache_computed_bals 控制</text>
+  <path class="edge" d="M605 210V226"/>
+  <path class="edge" d="M605 324V340"/>
+  <path class="edge" d="M605 438V454"/>
+
+  <!-- EL gas -->
+  <rect x="820" y="78" width="360" height="470" rx="12" fill="#fef3c7"/>
+  <text x="838" y="106" class="heading">执行层：Gas 重定价与新特性</text>
+  <rect class="box" x="840" y="124" width="320" height="120"/>
+  <text x="854" y="148">EIP-8037：双 Gas / state gas</text>
+  <text x="854" y="168" class="small">CPSB = 1530；SSTORE 新 slot = 64×1530</text>
+  <text x="854" y="184" class="small">NewAccount/Create = 120×1530；码部署 1530/B</text>
+  <text x="854" y="200" class="small">execution gas 与 reservoir 分开；tx.gas ≤ 2³²−1</text>
+  <text x="854" y="220" class="small">block gasUsed = max(regular, state)</text>
+  <text x="854" y="236" class="small">EIP-7778：block gas 不再等于最后 receipt</text>
+  <rect class="box" x="840" y="260" width="320" height="104"/>
+  <text x="854" y="284">EIP-8038 + 2780 + 7976/7981</text>
+  <text x="854" y="304" class="small">cold account 3000、account write 9000</text>
+  <text x="854" y="320" class="small">storage write 10000、clear refund 11616</text>
+  <text x="854" y="336" class="small">TX_BASE 12000 + value 6000；access-list 64/B</text>
+  <text x="854" y="352" class="small">首转空地址约 204,600 gas（测试网观察）</text>
+  <rect class="box" x="840" y="380" width="320" height="114"/>
+  <text x="854" y="404">EVM / 指令</text>
+  <text x="854" y="424" class="small">SLOTNUM（0x4b, BASE=2）；DUPN/SWAPN/EXCHANGE</text>
+  <text x="854" y="440" class="small">MAX_CODE_SIZE 24KiB→64KiB；initcode 48→128KiB</text>
+  <text x="854" y="456" class="small">EIP-7708：ETH 转账日志（SYSTEM_ADDRESS + Transfer topic）</text>
+  <text x="854" y="472" class="small">EIP-8246：SELFDESTRUCT 不烧余额</text>
+  <text x="854" y="488" class="small">EIP-8282：builder deposit/exit 系统调用（0x03/0x04）</text>
+
+  <!-- bottom -->
+  <rect x="20" y="568" width="1160" height="228" rx="12" fill="#f1f5f9"/>
+  <text x="38" y="598" class="heading">关键源码落点</text>
+  <text x="38" y="626" class="small">• Reth：crates/ethereum/evm/src/lib.rs（uses_separate_block_gas、slot_number）、executor.rs（BAL builder/parallel）、payload/validator/src/amsterdam.rs（头部字段校验）</text>
+  <text x="38" y="650" class="small">• Reth：engine/tree/.../bal/execute.rs（BAL 并行执行）、net/eth-wire-types/.../block_access_lists.rs（eth/71）、net/downloaders/.../snap/block_access_list.rs（BAL 下载）、rpc-eth-api/.../bal.rs（RPC）</text>
+  <text x="38" y="674" class="small">• evm2：version/mod.rs（AMSTERDAM 特性/opcode/gas）、interpreter/gas.rs（8037/8038/2780 常量）、eth_mod.rs（state gas reservoir）、block/ethereum/mod.rs（dual block gas）、evm/bal/*（BAL 数据模型）</text>
+  <text x="38" y="698" class="small">• consensus-specs：specs/gloas/beacon-chain.md（EIP-7732 类型与处理）、builder.md（builder 流程）、fork-choice.md（payload timeliness）</text>
+  <text x="38" y="734" class="small">状态（2026-12）：Sepolia 2026-10-06 激活；Hoodi 2026-12-15 激活；主网目标 2027-01-26（以最终客户端/EF 公告为准）。</text>
+  <text x="38" y="764" class="small">不是所有升级 EIP 都落在 Reth：EIP-7495/7688/7916/8045/8061 等主要在共识层源码；EIP-7997 等部署/系统合约在 spec/genesis 层。</text>
+</svg>
